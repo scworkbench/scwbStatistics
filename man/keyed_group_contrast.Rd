@@ -1,5 +1,6 @@
 \name{keyed_group_contrast}
 \alias{keyed_group_contrast}
+\alias{scwbstatistics::keyed_group_contrast}
 \title{Keyed Directed Group Contrasts}
 \description{
 The explicitly activated operation \code{scwbstatistics::keyed_group_contrast}

@@ -6,7 +6,7 @@
 \alias{scwbstatistics::cell_vector_compare}
 \alias{scwbstatistics::feature_trend_spearman}
 \title{scwbStatistics operation definitions}
-\description{Six ABI v4 definitions activated through \code{scworkbench::wb_operation_pack_load("scwbStatistics")}.}
+\description{The six original ABI v4 definitions activated through \code{scworkbench::wb_operation_pack_load("scwbStatistics")}.}
 \details{
 \code{de_wilcox} performs two-group Wilcoxon testing. \code{markers_topn}
 performs one-versus-rest marker ranking. \code{cell_vector_assoc} is the
@@ -25,3 +25,4 @@ scworkbench::wb_operation_pack_load("scwbStatistics")
 scworkbench::wb_op_interface("scwbstatistics::de_wilcox")
 }
 }
+\seealso{\code{\link{keyed_group_contrast}} for the additional non-cell contrast operation.}

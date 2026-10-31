@@ -12,8 +12,9 @@ wb_list_ops()
 It contributes `scwbstatistics::de_wilcox`,
 `scwbstatistics::markers_topn`, `scwbstatistics::cell_vector_assoc`,
 `scwbstatistics::cell_vector_association`,
-`scwbstatistics::cell_vector_compare`, and
-`scwbstatistics::feature_trend_spearman`. Unqualified calls resolve only when
+`scwbstatistics::cell_vector_compare`,
+`scwbstatistics::feature_trend_spearman`, and
+`scwbstatistics::keyed_group_contrast`. Unqualified calls resolve only when
 one active operation has that short name; provenance records the qualified
 identity.
 
@@ -35,13 +36,14 @@ per batch, merges in feature order, and applies `p_adjust_method` once to the
 complete merged universe. Core authenticates this declaration and retains its
 own observed reader-call batches before permitting publication.
 
-This compatibility revision migrates only the feature-trend read schedule to
+The 0.1.1 compatibility revision migrated only the feature-trend read schedule to
 core-issued typed feature partitions. Statistics are combined before ONE global
 p-value adjustment; method/defaults/output meanings remain unchanged. Requires
 core >=0.1.1,<0.2.0 and ABI4. The other five operation declarations are unchanged.
 Prior ABI2 pack/definition identities and profile receipts are not reused.
-The pack still has six operations; no contrast consumer or pseudobulk operation
-is included. See notes/abi4_compatibility.md for the migration contract.
+The 0.1.1 checkpoint contained the six original operations. Version 0.1.2 adds
+the seventh operation below. No pseudobulk operation is included.
+See notes/abi4_compatibility.md for the earlier migration contract.
 
 ## Keyed directed group contrasts (0.1.2)
 
