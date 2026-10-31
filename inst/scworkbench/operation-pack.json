@@ -3,7 +3,7 @@
   "pack_abi_version": "4",
   "identity_scheme": "scworkbench.operation_pack.canonical_json.v1",
   "namespace": "scwbstatistics",
-  "package": {"name": "scwbStatistics", "version": "0.1.2"},
+  "package": {"name": "scwbStatistics", "version": "0.1.3"},
   "backend": "R",
   "compatibility": {
     "scworkbench": {"minimum": "0.1.1", "maximum_exclusive": "0.2.0"},
@@ -489,6 +489,355 @@
       },
       "replay_equivalence": {
         "contrasts": "exact_canonical_value"
+      }
+    },
+    {
+      "name": "keyed_numeric_compare",
+      "qualified_name": "scwbstatistics::keyed_numeric_compare",
+      "title": "Keyed Paired Numeric Comparison",
+      "description": "Align explicit corresponding composite keys and value columns in two non-cell tables; reject duplicate/unmatched keys and nonfinite arithmetic. Explicit raw/rank space with paired errors and generic grouped summaries.",
+      "public_interface": {
+        "intent": [
+          "statistics",
+          "comparison",
+          "keyed_table"
+        ],
+        "inputs": [
+          {
+            "name": "a",
+            "label": "Numeric table a",
+            "help": "Non-cell keyed observation table with explicitly declared numeric values."
+          },
+          {
+            "name": "b",
+            "label": "Numeric table b",
+            "help": "Non-cell keyed observation table with explicitly declared numeric values."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "a_keys",
+            "type": "string_vec",
+            "help": "Ordered composite keys in a."
+          },
+          {
+            "name": "b_keys",
+            "type": "string_vec",
+            "help": "Corresponding key columns in b."
+          },
+          {
+            "name": "a_values",
+            "type": "string_vec",
+            "help": "Numeric value columns in a."
+          },
+          {
+            "name": "b_values",
+            "type": "string_vec",
+            "help": "Corresponding numeric value columns in b."
+          },
+          {
+            "name": "group_keys",
+            "type": "string_vec",
+            "help": "Optional subset of a_keys defining summaries and rank universes; b correspondence follows the key mapping."
+          },
+          {
+            "name": "a_units",
+            "type": "string_vec",
+            "help": "Optional per-value unit columns in a; both sides must declare units together."
+          },
+          {
+            "name": "b_units",
+            "type": "string_vec",
+            "help": "Corresponding per-value unit columns in b."
+          },
+          {
+            "name": "a_sizes",
+            "type": "string_vec",
+            "help": "Optional nonnegative size columns retained from a."
+          },
+          {
+            "name": "b_sizes",
+            "type": "string_vec",
+            "help": "Optional nonnegative size columns retained from b."
+          },
+          {
+            "name": "compare_space",
+            "type": "choice",
+            "help": "REQUIRED: raw numeric magnitude or within-group/value average ranks. No implicit rank default."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "summary",
+            "description": "Per-group/value bias, MAE, MSE, RMSE, Pearson, cosine, raw sign agreement and undefined-metric status."
+          },
+          {
+            "name": "comparison",
+            "description": "Paired typed keys, raw/compared values, differences, squared errors, units and declared sizes."
+          }
+        ]
+      },
+      "runner": ".run_keyed_numeric_compare",
+      "inputs": [
+        {
+          "name": "a",
+          "kind": "obs_table",
+          "required": true,
+          "alignment": "none"
+        },
+        {
+          "name": "b",
+          "kind": "obs_table",
+          "required": true,
+          "alignment": "none"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "a_keys": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "b_keys": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "a_values": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "b_values": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "group_keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": null
+          },
+          "a_units": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "uniqueItems": false,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": null
+          },
+          "b_units": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "uniqueItems": false,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": null
+          },
+          "a_sizes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": null
+          },
+          "b_sizes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": null
+          },
+          "compare_space": {
+            "type": "string",
+            "enum": [
+              "raw",
+              "rank"
+            ]
+          }
+        },
+        "required": [
+          "a_keys",
+          "b_keys",
+          "a_values",
+          "b_values",
+          "compare_space"
+        ],
+        "additionalProperties": false
+      },
+      "dimension_policies": [
+        {
+          "output": "summary",
+          "policy": "data_dependent_table_v1"
+        },
+        {
+          "output": "comparison",
+          "policy": "data_dependent_table_v1"
+        }
+      ],
+      "retained_parameters": [
+        {
+          "name": "compare_space",
+          "source": "output_meta",
+          "output": "summary",
+          "field": "compare_space"
+        },
+        {
+          "name": "ties_method",
+          "source": "output_meta",
+          "output": "summary",
+          "field": "ties_method"
+        },
+        {
+          "name": "direction",
+          "source": "output_meta",
+          "output": "summary",
+          "field": "direction"
+        },
+        {
+          "name": "duplicate_policy",
+          "source": "output_meta",
+          "output": "summary",
+          "field": "duplicate_policy"
+        },
+        {
+          "name": "unmatched_policy",
+          "source": "output_meta",
+          "output": "summary",
+          "field": "unmatched_policy"
+        },
+        {
+          "name": "nonfinite_policy",
+          "source": "output_meta",
+          "output": "summary",
+          "field": "nonfinite_policy"
+        },
+        {
+          "name": "unit_policy",
+          "source": "output_meta",
+          "output": "summary",
+          "field": "unit_policy"
+        },
+        {
+          "name": "pearson_policy",
+          "source": "output_meta",
+          "output": "summary",
+          "field": "pearson_policy"
+        },
+        {
+          "name": "cosine_policy",
+          "source": "output_meta",
+          "output": "summary",
+          "field": "cosine_policy"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "summary",
+          "category": "terminal_artifact",
+          "kind": "obs_table",
+          "storage_profile": "terminal_primitive_v1",
+          "allocated_id_key": "summary_id",
+          "required": true,
+          "promotion_group": "comparison",
+          "table_type": "keyed_numeric_compare_summary"
+        },
+        {
+          "name": "comparison",
+          "category": "terminal_artifact",
+          "kind": "obs_table",
+          "storage_profile": "terminal_primitive_v1",
+          "allocated_id_key": "comparison_id",
+          "required": true,
+          "promotion_group": "comparison",
+          "table_type": "keyed_numeric_compare"
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.1,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        },
+        {
+          "requirement_id": "stats_runtime",
+          "kind": "r_package",
+          "name": "stats",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=4.1.0"
+          },
+          "disposition": "required",
+          "import_probe": "cor"
+        }
+      ],
+      "promotion_closure": {
+        "summary": [
+          "comparison",
+          "summary"
+        ],
+        "comparison": [
+          "comparison",
+          "summary"
+        ]
+      },
+      "replay_equivalence": {
+        "summary": "exact_canonical_value",
+        "comparison": "exact_canonical_value"
       }
     }
   ]

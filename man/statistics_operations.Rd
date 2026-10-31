@@ -25,4 +25,4 @@ scworkbench::wb_operation_pack_load("scwbStatistics")
 scworkbench::wb_op_interface("scwbstatistics::de_wilcox")
 }
 }
-\seealso{\code{\link{keyed_group_contrast}} for the additional non-cell contrast operation.}
+\seealso{\code{\link{keyed_group_contrast}} and \code{\link{keyed_numeric_compare}} for the additional non-cell operations.}

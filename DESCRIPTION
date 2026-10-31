@@ -1,11 +1,12 @@
 Package: scwbStatistics
 Type: Package
 Title: Statistical Operations for scworkbench
-Version: 0.1.2
+Version: 0.1.3
 Authors@R: person("Hendrik A.", "de Weerd", role = c("aut", "cre"), email = "dirkdeweerd.work@gmail.com")
 Description: Explicitly activated operation-pack ABI v4 implementations of
     terminal differential, marker, association, comparison, feature-trend,
-    and keyed group-contrast statistics for scworkbench. Installation is inert; scworkbench remains the
+    keyed group-contrast, and keyed numeric-comparison statistics for scworkbench.
+    Installation is inert; scworkbench remains the
     sole owner of bundle state, staging, publication, and provenance.
 License: MIT + file LICENSE
 Encoding: UTF-8

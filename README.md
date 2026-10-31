@@ -13,8 +13,9 @@ It contributes `scwbstatistics::de_wilcox`,
 `scwbstatistics::markers_topn`, `scwbstatistics::cell_vector_assoc`,
 `scwbstatistics::cell_vector_association`,
 `scwbstatistics::cell_vector_compare`,
-`scwbstatistics::feature_trend_spearman`, and
-`scwbstatistics::keyed_group_contrast`. Unqualified calls resolve only when
+`scwbstatistics::feature_trend_spearman`,
+`scwbstatistics::keyed_group_contrast`, and
+`scwbstatistics::keyed_numeric_compare`. Unqualified calls resolve only when
 one active operation has that short name; provenance records the qualified
 identity.
 
@@ -56,3 +57,18 @@ mismatched units reject the run. No DE test or design inference is performed.
 See `help("keyed_group_contrast", package="scwbStatistics")` for the complete
 column, policy, ordering and materialization contract. All six existing methods
 retain their accepted declarations and scientific implementations.
+
+## Keyed paired numeric comparison (0.1.3)
+
+The eighth operation, `scwbstatistics::keyed_numeric_compare`, consumes two
+non-cell observation tables with explicit corresponding composite key and value
+columns. `compare_space` is REQUIRED: choose `raw` for magnitude/error or `rank`
+for average-tie ranks within each declared group/value pair. It rejects duplicate
+or unmatched keys and nonfinite arithmetic. Optional unit and size columns remain
+explicit. Paired outputs retain raw and compared values, a-minus-b differences
+and squared errors. Generic summaries provide MSE/RMSE, bias/MAE, Pearson, cosine
+and raw sign agreement. One pair is sufficient for error; undefined correlation
+and zero-norm shape return NA with status, not perfect agreement. No design or
+replication inference is performed. See `help("keyed_numeric_compare",
+package="scwbStatistics")` for all matching, grouping, rank, unit and finite
+policies. The seven accepted operations retain their definitions/implementations.
