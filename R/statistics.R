@@ -245,19 +245,19 @@
   features <- .param(params,"features"); if(!is.null(features)) features <- .chars(features)
   chunk_size <- as.integer(.param(params,"chunk_size",128L))[[1]]
   .assert(is.finite(chunk_size) && chunk_size >= 1L, "chunk_size must be a positive integer.")
-  if (is.null(features)) {
-    probe <- .matrix_view(readers$matrix, cells=names(pt))
-    features <- as.character(probe$feature_id %||% rownames(probe$values))
-    chunks <- list(probe)
-  } else {
-    groups <- split(features, ceiling(seq_along(features) / chunk_size))
-    chunks <- lapply(groups, function(batch) .matrix_view(readers$matrix,
-      features=batch, cells=names(pt)))
-  }
+  grant <- context$typed_slice_reads$trend_chunks
+  features <- as.character(grant$features)
+  matrix_id <- NULL
   minimum_pct <- as.numeric(.param(params,"min_pct_nonzero",0)); minimum_sd <- as.numeric(.param(params,"min_sd",0))
   filtered_cells <- 0L; filtered_pct <- 0L; filtered_sd <- 0L
-  rows <- unlist(lapply(chunks, function(view) {
-    matrix <- as.matrix(view$values)
+  # Each issued feature partition is consumed once. Retain statistics, not
+  # matrix blocks; adjust over the complete tested family after all partitions.
+  rows <- unlist(scworkbench::wb_operation_pack_map_partitions(
+    readers$trend_chunks, grant, function(view, index) {
+    if (index == 1L) matrix_id <<- view$matrix_id
+    selected <- match(names(pt), view$cell_id)
+    .assert(!anyNA(selected), "Pseudotime cells are absent from the matrix grant.")
+    matrix <- as.matrix(view$values[, selected, drop=FALSE])
     lapply(seq_len(nrow(matrix)), function(index) {
       y <- as.numeric(matrix[index,]); ok <- is.finite(y) & is.finite(pt)
       if(sum(ok)<10L) { filtered_cells <<- filtered_cells + 1L; return(NULL) }
@@ -277,7 +277,7 @@
   if(length(rows)) { table <- do.call(rbind,rows); table <- table[match(intersect(features, table$feature_id), table$feature_id),,drop=FALSE]; table$p_val_adj <- stats::p.adjust(table$p_val,method=as.character(.param(params,"p_adjust_method","BH"))[[1]]); table <- table[order(table$p_val_adj,-table$abs_rho),]; rownames(table)<-NULL }
   else table <- data.frame(feature_id=character(),rho=numeric(),abs_rho=numeric(),direction=character(),slope=numeric(),p_val=numeric(),p_val_adj=numeric(),pct_nonzero=numeric(),sd_expr=numeric(),mean_expr=numeric(),n_used=integer(),n_dropped_na=integer(),stringsAsFactors=FALSE)
   output <- scworkbench::wb_prim_feature_table(table,"feature_trend_spearman",meta=list(
-    matrix_id=chunks[[1]]$matrix_id,n_cells_input=length(pseudotime$cell_id),n_cells_used=length(pt),
+    matrix_id=matrix_id,n_cells_input=length(pseudotime$cell_id),n_cells_used=length(pt),
     n_features_input=length(features),n_features_tested=nrow(table),min_pct_nonzero=minimum_pct,
     min_sd=minimum_sd,p_adjust_method=as.character(.param(params,"p_adjust_method","BH"))[[1]],
     n_filtered_min_cells=filtered_cells,n_filtered_min_pct_nonzero=filtered_pct,

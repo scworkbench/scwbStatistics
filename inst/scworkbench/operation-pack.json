@@ -1,13 +1,13 @@
 {
-  "schema_version": "scworkbench.operation_pack.v2",
-  "pack_abi_version": "2",
+  "schema_version": "scworkbench.operation_pack.v4",
+  "pack_abi_version": "4",
   "identity_scheme": "scworkbench.operation_pack.canonical_json.v1",
   "namespace": "scwbstatistics",
-  "package": {"name": "scwbStatistics", "version": "0.1.0"},
+  "package": {"name": "scwbStatistics", "version": "0.1.1"},
   "backend": "R",
   "compatibility": {
-    "scworkbench": {"minimum": "0.1.0", "maximum_exclusive": "0.2.0"},
-    "pack_abi": {"minimum": "2", "maximum": "2"}
+    "scworkbench": {"minimum": "0.1.1", "maximum_exclusive": "0.2.0"},
+    "pack_abi": {"minimum": "4", "maximum": "4"}
   },
   "entry_point": "scwbStatistics::register_operation_pack",
   "operations": [
@@ -240,7 +240,7 @@
       "params_schema": {"type": "object", "properties": {"features": {"type": ["array", "null"], "default": null, "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}, "min_pct_nonzero": {"type": "number", "default": 0, "minimum": 0, "maximum": 1}, "min_sd": {"type": "number", "default": 0, "minimum": 0, "maximum": 1000000}, "p_adjust_method": {"type": "string", "default": "BH", "minLength": 1}, "chunk_size": {"type": "integer", "default": 128, "minimum": 1, "maximum": 4096}}, "additionalProperties": false},
       "parameter_bindings": [{"parameter": "features", "policy": "feature_ids_or_all_v1", "input": "matrix"}],
       "dimension_policies": [{"output": "trend_table", "policy": "data_dependent_table_v1"}],
-      "chunking": {"axis": "features", "input": "matrix", "sequence_parameter": "features", "size_parameter": "chunk_size", "output": "trend_table", "merge": "row_bind_then_global_p_adjust_v1", "adjust_parameter": "p_adjust_method"},
+      "typed_slice_reads": [{"name": "trend_chunks", "input": "matrix", "reader": "read_typed_slices", "kind": "matrix", "supported_axes": ["features"], "chunk_axis": "features", "chunk_size_parameter": "chunk_size", "call_discipline": "ordered_partition_exactly_once", "empty_selection_policy": "reject", "duplicate_policy": "reject", "selection": {"cells": {"policy": "effective_input_axis_v1"}, "features": {"policy": "parameter_ordered_subset_v1", "parameter": "features", "unknown": "error", "duplicates": "reject", "order": "parameter_order"}}}],
       "retained_parameters": [
         {"name": "matrix_id", "source": "output_meta", "output": "trend_table", "field": "matrix_id"},
         {"name": "n_cells_input", "source": "output_meta", "output": "trend_table", "field": "n_cells_input"},

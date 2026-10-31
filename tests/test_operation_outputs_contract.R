@@ -32,7 +32,7 @@ test_six_operation_effective_outputs <- function() {
     results$assoc$outputs$assoc_summary$table_type == "cell_vector_assoc",
     results$association$outputs$summary$table$association_type == "categorical_x_categorical",
     nrow(results$compare$outputs$comparison$table) == length(f$cells),
-    identical(results$trend$reader_observation$observed_batches,
-      list(f$features[1:2], f$features[3:4], f$features[5])))
+    identical(vapply(results$trend$receipt$typed_slice_usage[[1L]]$calls,
+      `[[`, integer(1), "feature_count"), c(2L, 2L, 1L)))
   TRUE
 }

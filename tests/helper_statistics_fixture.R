@@ -7,18 +7,17 @@ statistics_activate_pack <- function() {
     library(scworkbench)
   }
   source <- Sys.getenv("SCWBSTATISTICS_TEST_SOURCE", unset = "")
+  if (!requireNamespace("scwbStatistics", quietly = TRUE))
+    stop("Install the matching scwbStatistics archive into a private library first")
   if (nzchar(source)) {
-    if (!requireNamespace("devtools", quietly = TRUE)) stop("devtools is required for source tests")
-    devtools::load_all(source, quiet = TRUE)
-  } else if (!requireNamespace("scwbStatistics", quietly = TRUE)) {
-    stop("scwbStatistics is not installed")
+    installed <- system.file("scworkbench", "operation-pack.json", package = "scwbStatistics")
+    expected <- file.path(source, "inst", "scworkbench", "operation-pack.json")
+    stopifnot(nzchar(installed), identical(readBin(installed, "raw", file.info(installed)$size),
+      readBin(expected, "raw", file.info(expected)$size)))
   }
-  if (nzchar(source)) {
-    wb_operation_pack_activate(file.path(source, "inst", "scworkbench",
-      "operation-pack.json"))
-  } else {
-    wb_operation_pack_load("scwbStatistics")
-  }
+  # ABI4 activation authenticates the installed manifest, not a devtools source
+  # namespace with a source-directory manifest path.
+  wb_operation_pack_load("scwbStatistics")
   invisible(TRUE)
 }
 

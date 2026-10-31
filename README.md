@@ -1,6 +1,6 @@
 # scwbStatistics
 
-`scwbStatistics` is the ABI v2 statistical operation pack for scworkbench.
+`scwbStatistics` is the ABI v4 statistical operation pack for scworkbench.
 Installation is inert. Activate it explicitly:
 
 ```r
@@ -34,3 +34,11 @@ contiguous batches no larger than `chunk_size`, performs one typed matrix read
 per batch, merges in feature order, and applies `p_adjust_method` once to the
 complete merged universe. Core authenticates this declaration and retains its
 own observed reader-call batches before permitting publication.
+
+This compatibility revision migrates only the feature-trend read schedule to
+core-issued typed feature partitions. Statistics are combined before ONE global
+p-value adjustment; method/defaults/output meanings remain unchanged. Requires
+core >=0.1.1,<0.2.0 and ABI4. The other five operation declarations are unchanged.
+Prior ABI2 pack/definition identities and profile receipts are not reused.
+The pack still has six operations; no contrast consumer or pseudobulk operation
+is included. See notes/abi4_compatibility.md for the migration contract.

@@ -67,23 +67,16 @@ test_chunk_merge_and_observation <- function() {
   stopifnot(identical(as.character(t1$feature_id), as.character(t2$feature_id)))
   stopifnot(isTRUE(all.equal(t1, t2, tolerance = 1e-12, check.attributes = FALSE)))
 
-  stopifnot(is.list(r2$run$params$chunking))
-  stopifnot(isTRUE(r2$run$params$chunking$enabled))
-  stopifnot(identical(as.character(r2$run$params$chunking$axis), "features"))
-  stopifnot(identical(as.integer(r2$run$params$chunking$chunk_size), 2L))
-  stopifnot(identical(as.integer(r2$run$params$chunking$n_chunks), 3L))
-  stopifnot(identical(as.integer(r2$run$params$chunking$requested_chunk_size), 2L))
-  stopifnot(identical(as.integer(r2$run$params$chunking$observed_call_count), 3L))
-  stopifnot(identical(as.integer(r2$run$params$chunking$observed_batch_sizes), c(2L, 2L, 1L)))
-  stopifnot(identical(r2$run$params$chunking$observed_batches,
-    list(c("g1", "g2"), c("g3", "g4"), "g5")))
-  stopifnot(identical(as.integer(r1$run$params$chunking$observed_call_count), 1L))
-  stopifnot(identical(r1$run$params$chunking$observed_batches,
-    list(paste0("g", seq_len(5)))))
-
-  iface <- wb_op_interface("feature_trend_spearman")
-  stopifnot(is.list(iface$chunking))
-  stopifnot(identical(as.character(iface$chunking$status), "implemented_generic"))
-
+  audited <- wb_operation_pack_sdk_run(b, "scwbstatistics::feature_trend_spearman", list(
+    matrix = "RNA_counts", pseudotime = wb_prim_cell_vector(pt, "continuous"),
+    features = paste0("g", 1:5), chunk_size = 2L, min_cells = 1L,
+    min_pct_nonzero = 0, min_sd = 0, p_adjust_method = "BH"))
+  wb_operation_pack_sdk_assert(audited)
+  usage <- audited$read_observations[[1L]]
+  stopifnot(usage$coverage_status == "exact", usage$call_count == 3L,
+    identical(vapply(usage$calls, `[[`, integer(1), "feature_count"), c(2L, 2L, 1L)),
+    identical(t2$p_val_adj, stats::p.adjust(t2$p_val, "BH")))
+  wb_session_discard(audited$result$session)
+  wb_session_discard(r1$session); wb_session_discard(r2$session)
   TRUE
 }
