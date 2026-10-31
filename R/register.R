@@ -14,7 +14,8 @@ register_operation_pack <- function() {
       `scwbstatistics::cell_vector_assoc` = .run_cell_vector_assoc,
       `scwbstatistics::cell_vector_association` = .run_cell_vector_association,
       `scwbstatistics::cell_vector_compare` = .run_cell_vector_compare,
-      `scwbstatistics::feature_trend_spearman` = .run_feature_trend_spearman
+      `scwbstatistics::feature_trend_spearman` = .run_feature_trend_spearman,
+      `scwbstatistics::keyed_group_contrast` = .run_keyed_group_contrast
     )
   )
 }

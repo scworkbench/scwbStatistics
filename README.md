@@ -42,3 +42,15 @@ core >=0.1.1,<0.2.0 and ABI4. The other five operation declarations are unchange
 Prior ABI2 pack/definition identities and profile receipts are not reused.
 The pack still has six operations; no contrast consumer or pseudobulk operation
 is included. See notes/abi4_compatibility.md for the migration contract.
+
+## Keyed directed group contrasts (0.1.2)
+
+`scwbstatistics::keyed_group_contrast` accepts non-cell `summaries` and `pairs`
+observation tables. Explicit ordered composite keys select each directed pair;
+requested numeric columns produce target-minus-reference differences. Units and
+group sizes can be declared and retained alongside original paired values and
+map metadata. Duplicate keys/pairs, missing matches, nonfinite values and
+mismatched units reject the run. No DE test or design inference is performed.
+See `help("keyed_group_contrast", package="scwbStatistics")` for the complete
+column, policy, ordering and materialization contract. All six existing methods
+retain their accepted declarations and scientific implementations.

@@ -3,7 +3,7 @@
   "pack_abi_version": "4",
   "identity_scheme": "scworkbench.operation_pack.canonical_json.v1",
   "namespace": "scwbstatistics",
-  "package": {"name": "scwbStatistics", "version": "0.1.1"},
+  "package": {"name": "scwbStatistics", "version": "0.1.2"},
   "backend": "R",
   "compatibility": {
     "scworkbench": {"minimum": "0.1.1", "maximum_exclusive": "0.2.0"},
@@ -261,6 +261,235 @@
       ],
       "promotion_closure": {"trend_table": ["trend_table"]},
       "replay_equivalence": {"trend_table": "exact_canonical_value"}
+    },
+    {
+      "name": "keyed_group_contrast",
+      "qualified_name": "scwbstatistics::keyed_group_contrast",
+      "title": "Keyed Directed Group Contrasts",
+      "description": "Explicit directed target-minus-reference subtraction on non-cell summary rows. Reject duplicate keys/pairs, missing matches, nonfinite numeric values and incompatible units; no hypothesis testing or experimental-design inference.",
+      "public_interface": {
+        "intent": [
+          "statistics",
+          "contrast",
+          "keyed_table"
+        ],
+        "inputs": [
+          {
+            "name": "summaries",
+            "label": "Group summaries",
+            "help": "Non-cell observation table with explicit composite keys, numeric values and optional units/sizes."
+          },
+          {
+            "name": "pairs",
+            "label": "Directed pair map",
+            "help": "Explicit target/reference composite keys. Shared references across distinct targets are allowed."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "summary_keys",
+            "type": "string_vec",
+            "help": "Ordered composite key columns in summaries."
+          },
+          {
+            "name": "target_keys",
+            "type": "string_vec",
+            "help": "Corresponding target key columns in pairs."
+          },
+          {
+            "name": "reference_keys",
+            "type": "string_vec",
+            "help": "Corresponding reference key columns in pairs."
+          },
+          {
+            "name": "value_columns",
+            "type": "string_vec",
+            "help": "Finite numeric summary columns to subtract."
+          },
+          {
+            "name": "unit_columns",
+            "type": "string_vec",
+            "help": "Optional unit-label columns, one per value column; paired labels must agree."
+          },
+          {
+            "name": "size_columns",
+            "type": "string_vec",
+            "help": "Optional finite nonnegative size columns retained on both sides."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "contrasts",
+            "description": "Long table in pair-row then value-column order, retaining paired keys, original values, units, sizes and map metadata."
+          }
+        ]
+      },
+      "runner": ".run_keyed_group_contrast",
+      "inputs": [
+        {
+          "name": "summaries",
+          "kind": "obs_table",
+          "required": true,
+          "alignment": "none"
+        },
+        {
+          "name": "pairs",
+          "kind": "obs_table",
+          "required": true,
+          "alignment": "none"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "summary_keys": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "target_keys": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "reference_keys": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "value_columns": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "unit_columns": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "uniqueItems": false,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": null
+          },
+          "size_columns": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "default": null
+          }
+        },
+        "required": [
+          "summary_keys",
+          "target_keys",
+          "reference_keys",
+          "value_columns"
+        ],
+        "additionalProperties": false
+      },
+      "dimension_policies": [
+        {
+          "output": "contrasts",
+          "policy": "data_dependent_table_v1"
+        }
+      ],
+      "retained_parameters": [
+        {
+          "name": "direction",
+          "source": "output_meta",
+          "output": "contrasts",
+          "field": "direction"
+        },
+        {
+          "name": "n_pairs",
+          "source": "output_meta",
+          "output": "contrasts",
+          "field": "n_pairs"
+        },
+        {
+          "name": "duplicate_policy",
+          "source": "output_meta",
+          "output": "contrasts",
+          "field": "duplicate_policy"
+        },
+        {
+          "name": "missing_match_policy",
+          "source": "output_meta",
+          "output": "contrasts",
+          "field": "missing_match_policy"
+        },
+        {
+          "name": "nonfinite_policy",
+          "source": "output_meta",
+          "output": "contrasts",
+          "field": "nonfinite_policy"
+        },
+        {
+          "name": "unit_policy",
+          "source": "output_meta",
+          "output": "contrasts",
+          "field": "unit_policy"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "contrasts",
+          "category": "terminal_artifact",
+          "kind": "obs_table",
+          "storage_profile": "terminal_primitive_v1",
+          "allocated_id_key": "contrasts_id",
+          "required": true,
+          "promotion_group": "contrasts",
+          "table_type": "keyed_group_contrast"
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.1,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "promotion_closure": {
+        "contrasts": [
+          "contrasts"
+        ]
+      },
+      "replay_equivalence": {
+        "contrasts": "exact_canonical_value"
+      }
     }
   ]
 }
