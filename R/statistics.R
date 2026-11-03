@@ -245,7 +245,7 @@
   features <- .param(params,"features"); if(!is.null(features)) features <- .chars(features)
   chunk_size <- as.integer(.param(params,"chunk_size",128L))[[1]]
   .assert(is.finite(chunk_size) && chunk_size >= 1L, "chunk_size must be a positive integer.")
-  grant <- context$typed_slice_reads$trend_chunks
+  grant <- context$inputs$matrix
   features <- as.character(grant$features)
   matrix_id <- NULL
   minimum_pct <- as.numeric(.param(params,"min_pct_nonzero",0)); minimum_sd <- as.numeric(.param(params,"min_sd",0))
