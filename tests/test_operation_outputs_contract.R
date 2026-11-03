@@ -24,7 +24,7 @@ test_six_operation_effective_outputs <- function() {
   expected <- list(de = "de_table", markers = "markers",
     assoc = c("assoc_summary", "group_stats"), association = c("summary", "detail"),
     compare = c("summary", "comparison"), trend = "trend_table")
-  stopifnot(all(vapply(results, function(x) identical(x$state, "reopened"), logical(1))))
+  stopifnot(all(vapply(results, function(x) identical(x$completion, "complete"), logical(1))))
   for (name in names(results)) stopifnot(setequal(names(results[[name]]$outputs), expected[[name]]))
   stopifnot(
     results$de$outputs$de_table$table_type == "de_wilcox",
@@ -32,7 +32,7 @@ test_six_operation_effective_outputs <- function() {
     results$assoc$outputs$assoc_summary$table_type == "cell_vector_assoc",
     results$association$outputs$summary$table$association_type == "categorical_x_categorical",
     nrow(results$compare$outputs$comparison$table) == length(f$cells),
-    identical(vapply(results$trend$receipt$typed_slice_usage[[1L]]$calls,
+    identical(vapply(results$trend$reads[[1L]]$calls,
       `[[`, integer(1), "feature_count"), c(2L, 2L, 1L)))
   TRUE
 }

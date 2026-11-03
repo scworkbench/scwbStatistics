@@ -1,6 +1,6 @@
 # scwbStatistics
 
-`scwbStatistics` is the ABI v4 statistical operation pack for scworkbench.
+`scwbStatistics` is the current-contract statistical operation pack for scworkbench.
 Installation is inert. Activate it explicitly:
 
 ```r
@@ -20,7 +20,7 @@ one active operation has that short name; provenance records the qualified
 identity.
 
 Core resolves typed inputs and owns identifiers, private staging, promotion,
-receipts, provenance, and bundle publication. The pack receives only typed
+invocation facts, provenance, and bundle publication. The pack receives only typed
 readers and sanctioned output writers. Finalized outputs remain inspectable
 without this package, while execution and strict replay require the exact
 compatible pack identity.
@@ -72,3 +72,17 @@ and zero-norm shape return NA with status, not perfect agreement. No design or
 replication inference is performed. See `help("keyed_numeric_compare",
 package="scwbStatistics")` for all matching, grouping, rank, unit and finite
 policies. The seven accepted operations retain their definitions/implementations.
+
+## Current declaration migration
+
+The current declaration retains all eight scientific methods, parameter schemas
+and defaults. DE, marker and trend feature tables carry their actual ordered
+feature associations and explicit matrix link; filtered, empty and repeated
+feature rows retain that meaning. The grouped association summary remains
+unlinked. Matrix selections use the same native getter: one bounded indexed
+selection for DE/markers and ordered feature partitions for trend. The latter's
+logical input plan is `context$inputs$matrix`, read through `readers$trend_chunks`.
+The existing explicit promotion closure is preserved, including both keyed
+numeric comparison outputs. Observation detail semantics declare the method's
+actual table-type/entity-kind pairs. Core owns all persistence and provenance.
+Run `Rscript tests/run_contract_tests.R` with matching private core/pack installs.

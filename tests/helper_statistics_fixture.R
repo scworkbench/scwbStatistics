@@ -15,8 +15,7 @@ statistics_activate_pack <- function() {
     stopifnot(nzchar(installed), identical(readBin(installed, "raw", file.info(installed)$size),
       readBin(expected, "raw", file.info(expected)$size)))
   }
-  # ABI4 activation authenticates the installed manifest, not a devtools source
-  # namespace with a source-directory manifest path.
+  # Activation authenticates the matching installed current declaration.
   wb_operation_pack_load("scwbStatistics")
   invisible(TRUE)
 }
@@ -29,10 +28,9 @@ statistics_fixture <- function() {
   values <- matrix(c(0:11, 11:0, rep(c(0, 1), 6), rep(c(4, 2, 0), 4),
     c(0, 0, 1, 0, 2, 1, 3, 1, 5, 2, 8, 3)), nrow = 5L, byrow = TRUE,
     dimnames = list(features, cells))
-  matrix_input <- structure(list(kind = "matrix", matrix_id = "fixture_matrix",
-    values = values, dimensions = as.integer(dim(values)), cell_id = cells,
-    feature_id = features, storage_profile = "matrix_ordinary_v1"),
-    class = "wb_primitive")
+  wb_define_cells(bundle, cells)
+  wb_attach_matrix(bundle, "fixture_matrix", mat = Matrix::Matrix(values, sparse = TRUE), feature_type = "gene")
+  matrix_input <- "fixture_matrix"
   list(bundle = bundle, cells = cells, features = features, matrix = matrix_input,
     continuous = wb_prim_cell_vector(stats::setNames(seq_along(cells), cells), "continuous"),
     reverse = wb_prim_cell_vector(stats::setNames(rev(seq_along(cells)), cells), "continuous"),
@@ -41,8 +39,15 @@ statistics_fixture <- function() {
 }
 
 statistics_execute <- function(fixture, name, inputs, params = list()) {
-  getFromNamespace(".wb_operation_pack_v2_execute", "scworkbench")(
-    fixture$bundle, paste0("scwbstatistics::", name), inputs, params)
+  # JSON array fixtures enter the public R interface as character vectors.
+  params <- lapply(params, function(x) if (is.list(x) &&
+    all(vapply(x, is.character, logical(1)))) as.character(unlist(x, use.names = FALSE)) else x)
+  result <- wb_operation_pack_sdk_run(fixture$bundle, paste0("scwbstatistics::", name),
+    c(inputs, params, list(min_cells = 1L)))
+  if (!result$ok) stop(result$error)
+  on.exit(wb_session_discard(result$result$session))
+  list(outputs = result$result$run$outputs, reads = result$read_observations,
+    completion = "complete")
 }
 
 statistics_expect_code <- function(expr, code) {

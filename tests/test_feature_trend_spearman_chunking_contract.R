@@ -73,7 +73,7 @@ test_chunk_merge_and_observation <- function() {
     min_pct_nonzero = 0, min_sd = 0, p_adjust_method = "BH"))
   wb_operation_pack_sdk_assert(audited)
   usage <- audited$read_observations[[1L]]
-  stopifnot(usage$coverage_status == "exact", usage$call_count == 3L,
+  stopifnot(usage$completion == "complete", usage$selection_mode == "ordered_features", usage$call_count == 3L,
     identical(vapply(usage$calls, `[[`, integer(1), "feature_count"), c(2L, 2L, 1L)),
     identical(t2$p_val_adj, stats::p.adjust(t2$p_val, "BH")))
   wb_session_discard(audited$result$session)

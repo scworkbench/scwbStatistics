@@ -4,7 +4,7 @@ test_feature_subset_top_n_and_completion <- function() {
     list(features = as.list(f$features[1:2]), top_n = 1L, min_pct = 0,
       p_adjust_method = "BH"))
   table <- result$outputs$markers$table
-  stopifnot(result$state == "reopened", all(table$feature_id %in% f$features[1:2]),
+  stopifnot(result$completion == "complete", all(table$feature_id %in% f$features[1:2]),
     nrow(table) <= 2L, identical(result$outputs$markers$table_type, "markers_topn"))
   TRUE
 }

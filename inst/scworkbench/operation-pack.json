@@ -72,7 +72,7 @@
               "array",
               "null"
             ],
-            "default": {},
+            "default": null,
             "minItems": 2,
             "uniqueItems": true,
             "items": {
@@ -85,7 +85,7 @@
               "array",
               "null"
             ],
-            "default": {},
+            "default": null,
             "minItems": 2,
             "uniqueItems": true,
             "items": {
@@ -98,7 +98,7 @@
               "array",
               "null"
             ],
-            "default": {},
+            "default": null,
             "minItems": 1,
             "uniqueItems": true,
             "items": {
@@ -241,7 +241,7 @@
               "array",
               "null"
             ],
-            "default": {},
+            "default": null,
             "minItems": 1,
             "uniqueItems": true,
             "items": {
@@ -806,7 +806,7 @@
               "array",
               "null"
             ],
-            "default": {},
+            "default": null,
             "minItems": 1,
             "uniqueItems": true,
             "items": {
@@ -1013,7 +1013,7 @@
               "type": "string",
               "minLength": 1
             },
-            "default": {}
+            "default": null
           },
           "size_columns": {
             "type": [
@@ -1026,7 +1026,7 @@
               "type": "string",
               "minLength": 1
             },
-            "default": {}
+            "default": null
           }
         },
         "required": [
@@ -1213,7 +1213,7 @@
               "type": "string",
               "minLength": 1
             },
-            "default": {}
+            "default": null
           },
           "a_units": {
             "type": [
@@ -1226,7 +1226,7 @@
               "type": "string",
               "minLength": 1
             },
-            "default": {}
+            "default": null
           },
           "b_units": {
             "type": [
@@ -1239,7 +1239,7 @@
               "type": "string",
               "minLength": 1
             },
-            "default": {}
+            "default": null
           },
           "a_sizes": {
             "type": [
@@ -1252,7 +1252,7 @@
               "type": "string",
               "minLength": 1
             },
-            "default": {}
+            "default": null
           },
           "b_sizes": {
             "type": [
@@ -1265,7 +1265,7 @@
               "type": "string",
               "minLength": 1
             },
-            "default": {}
+            "default": null
           },
           "compare_space": {
             "type": "string",
