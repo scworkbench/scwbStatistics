@@ -113,3 +113,8 @@ projection and numeric comparison through staged references. Source admission
 requires independently accepted local core `d4fbc6f` (not published/integrated).
 The recipient prepares only the public ground boundary and replays the five
 analytical ancestors; it copies no scientific intermediate into its destination.
+
+Matrix grouping accepts TEXT/INTEGER metadata labels only. REAL metadata rejects
+before grouping: explicit source labels are required to prevent lossy numeric
+category rendering from merging distinct values. This guard changes no core or
+existing operation semantics.

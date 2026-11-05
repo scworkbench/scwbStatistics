@@ -1337,7 +1337,7 @@
       "name": "matrix_group_reduce",
       "qualified_name": "scwbstatistics::matrix_group_reduce",
       "title": "Matrix Group Means and Counts",
-      "description": "Unweighted per-feature group means over bounded feature partitions. Sparse zeros count; total group cells and per-feature finite counts remain distinct.",
+      "description": "Unweighted per-feature group means over bounded feature partitions. Sparse zeros count; total group cells and per-feature finite counts remain distinct. Group metadata must use lossless TEXT/INTEGER storage; REAL fields reject before grouping.",
       "runner": ".run_matrix_group_reduce",
       "inputs": [
         {
@@ -1451,7 +1451,7 @@
           {
             "name": "group_field",
             "type": "string",
-            "help": "Required categorical metadata field; authenticated in selected matrix cell order, preserving missing labels."
+            "help": "Required categorical TEXT/INTEGER metadata field; REAL fields reject with explicit-label guidance. Selected matrix cell order and missing labels are preserved."
           },
           {
             "name": "features",

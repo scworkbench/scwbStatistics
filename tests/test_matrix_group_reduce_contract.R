@@ -41,3 +41,14 @@ test_matrix_group_reduce_policies_contract <- function(){
   stopifnot(identical(d$group_id,c('A','B','A','B')),is.na(d$score_mean[[2L]]),d$n_valid[[2L]]==0L,d$n_cells_group[[2L]]==1L)
   TRUE
 }
+
+
+test_matrix_group_reduce_lossless_metadata_label_contract <- function(){
+  integer <- .mgr_fixture(labels=c(2L,1L,2L,1L));on.exit(wb_close_bundle(integer$bundle))
+  out <- statistics_execute(integer,'matrix_group_reduce',list(matrix='values',group_field='group'))$outputs$summaries$table
+  stopifnot(identical(out$group_id,c('2','1','2','1')),identical(out$score_mean,c(2,4,1,4)))
+  real <- .mgr_fixture(matrix(c(0,8),1,dimnames=list('x',NULL)),c(0.1+0.2,0.3));on.exit(wb_close_bundle(real$bundle),add=TRUE)
+  r <- wb_operation_pack_sdk_run(real$bundle,'scwbstatistics::matrix_group_reduce',list(matrix='values',group_field='group',min_cells=1L))
+  stopifnot(!r$ok,r$unchanged,grepl('lossless TEXT/INTEGER',conditionMessage(r$error),fixed=TRUE))
+  TRUE
+}

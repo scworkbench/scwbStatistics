@@ -8,6 +8,8 @@
     identical(as.character(unlist(metadata$cell_id,use.names=FALSE)),cells) &&
     length(metadata$fields)==1L && identical(metadata$fields[[1L]]$value_type,"categorical"),
     "matrix_group_reduce: one categorical group_field aligned to the matrix is required.")
+  .assert(metadata$fields[[1L]]$storage_type %in% c("TEXT","INTEGER"),
+    "matrix_group_reduce: group_field must use lossless TEXT/INTEGER categorical labels; REAL metadata is rejected. Supply explicit categorical labels at source admission.")
   values <- metadata$fields[[1L]]$values
   .assert(length(values)==length(cells), "matrix_group_reduce: metadata cardinality differs from selected cells.")
   labels <- vapply(values,function(x)if(is.null(x))NA_character_ else as.character(x)[[1L]],character(1))
