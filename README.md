@@ -92,3 +92,9 @@ means with total group cell counts and separate finite-value denominators. Featu
 partitions bound reads; partition size cannot change arithmetic order. Sparse zeros
 are observations. Missing labels and nonfinite values error by default; explicit
 `drop`/`omit` policies record their disposition. See its installed help.
+
+`table_group_reduce` reduces declared numeric columns by explicit non-cell keys.
+Rows contribute equally, including repeated observations. Its long native output
+keeps first-occurrence group order, declared value-column order, total group rows
+and independent finite denominators. Empty inputs produce typed empty tables;
+missing groups/nonfinite values error by default, with explicit drop/omit modes.

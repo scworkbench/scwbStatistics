@@ -1,7 +1,7 @@
 Package: scwbStatistics
 Type: Package
 Title: Statistical Operations for scworkbench
-Version: 0.1.4
+Version: 0.1.5
 Authors@R: person("Hendrik A.", "de Weerd", role = c("aut", "cre"), email = "dirkdeweerd.work@gmail.com")
 Description: Explicitly activated operation-pack current contract implementations of
     terminal differential, marker, association, comparison, feature-trend,

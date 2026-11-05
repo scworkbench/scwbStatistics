@@ -3,7 +3,7 @@
   "namespace": "scwbstatistics",
   "package": {
     "name": "scwbStatistics",
-    "version": "0.1.4"
+    "version": "0.1.5"
   },
   "backend": "R",
   "entry_point": "scwbStatistics::register_operation_pack",
@@ -1497,6 +1497,131 @@
           "missing_value_policy": "preserve_null_v1"
         }
       ]
+    },
+    {
+      "name": "table_group_reduce",
+      "qualified_name": "scwbstatistics::table_group_reduce",
+      "title": "Table Group Means and Counts",
+      "description": "Unweighted grouped numeric means on ordinary non-cell table rows. Repeated rows contribute equally; total rows and finite denominators are distinct.",
+      "runner": ".run_table_group_reduce",
+      "inputs": [
+        {
+          "name": "table",
+          "kind": "obs_table",
+          "participation": "reference"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "group_columns": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "value_columns": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "missing_group_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "drop"
+            ],
+            "default": "error"
+          },
+          "nonfinite_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "omit"
+            ],
+            "default": "error"
+          }
+        },
+        "required": [
+          "group_columns",
+          "value_columns"
+        ],
+        "additionalProperties": false
+      },
+      "outputs": [
+        {
+          "name": "summaries",
+          "kind": "obs_table",
+          "table_type": "table_group_reduce",
+          "entity_kind": "observation_group_value"
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.1,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "promotion_closure": {
+        "summaries": [
+          "summaries"
+        ]
+      },
+      "public_interface": {
+        "intent": [
+          "statistics",
+          "group_reduction"
+        ],
+        "inputs": [
+          {
+            "name": "table",
+            "label": "Observation table",
+            "help": "Ordinary scalar columns; repeated observations contribute equally."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group_columns",
+            "type": "string_vec",
+            "help": "Ordered grouping keys; reserved output columns cannot be used."
+          },
+          {
+            "name": "value_columns",
+            "type": "string_vec",
+            "help": "Integer/double columns, reduced separately with independent finite counts."
+          },
+          {
+            "name": "missing_group_policy",
+            "type": "string",
+            "help": "error by default; drop missing/empty group rows explicitly. Infinite numeric keys always reject."
+          },
+          {
+            "name": "nonfinite_policy",
+            "type": "string",
+            "help": "error by default; omit nonfinite numeric observations explicitly."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "summaries",
+            "description": "Grouping columns plus value_column,score_mean,n_rows_group,n_valid,n_dropped; empty input stays empty."
+          }
+        ]
+      }
     }
   ]
 }
