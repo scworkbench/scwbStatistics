@@ -3,7 +3,7 @@
   "namespace": "scwbstatistics",
   "package": {
     "name": "scwbStatistics",
-    "version": "0.1.5"
+    "version": "0.1.6"
   },
   "backend": "R",
   "entry_point": "scwbStatistics::register_operation_pack",
@@ -1619,6 +1619,158 @@
           {
             "name": "summaries",
             "description": "Grouping columns plus value_column,score_mean,n_rows_group,n_valid,n_dropped; empty input stays empty."
+          }
+        ]
+      }
+    },
+    {
+      "name": "keyed_project",
+      "qualified_name": "scwbstatistics::keyed_project",
+      "title": "Typed Keyed Projection in Map Order",
+      "description": "Project selected source columns onto an explicit map with unique composite source keys and repeated map keys. Preserve map row order and exact ordinary projected types/values; no arbitrary expansion.",
+      "runner": ".run_keyed_project",
+      "inputs": [
+        {
+          "name": "source",
+          "kind": "obs_table",
+          "participation": "reference"
+        },
+        {
+          "name": "map",
+          "kind": "obs_table",
+          "participation": "reference"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "source_keys": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "map_keys": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "source_columns": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "output_columns": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "unmatched_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "keep"
+            ],
+            "default": "error"
+          }
+        },
+        "required": [
+          "source_keys",
+          "map_keys",
+          "source_columns",
+          "output_columns"
+        ],
+        "additionalProperties": false
+      },
+      "outputs": [
+        {
+          "name": "projected",
+          "kind": "obs_table",
+          "table_type": "keyed_project",
+          "entity_kind": "mapped_observation"
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.1,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "promotion_closure": {
+        "projected": [
+          "projected"
+        ]
+      },
+      "public_interface": {
+        "intent": [
+          "statistics",
+          "keyed_projection"
+        ],
+        "inputs": [
+          {
+            "name": "source",
+            "label": "Source observation table",
+            "help": "Unique composite source keys; project explicit ordinary scalar columns."
+          },
+          {
+            "name": "map",
+            "label": "Durable key map",
+            "help": "Use a retained artifact or staged native table reference for replayable input; repeated map keys preserve repeated rows."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "source_keys",
+            "type": "string_vec",
+            "help": "Ordered unique-source composite key columns."
+          },
+          {
+            "name": "map_keys",
+            "type": "string_vec",
+            "help": "Corresponding map keys with exactly identical scalar types."
+          },
+          {
+            "name": "source_columns",
+            "type": "string_vec",
+            "help": "Source columns to project without arithmetic or coercion."
+          },
+          {
+            "name": "output_columns",
+            "type": "string_vec",
+            "help": "Explicit new column names, distinct and disjoint from map columns."
+          },
+          {
+            "name": "unmatched_policy",
+            "type": "string",
+            "help": "error by default; keep preserves unmatched rows with typed missing projected values."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "projected",
+            "description": "All map columns/rows in original order, followed by explicitly renamed source columns."
           }
         ]
       }

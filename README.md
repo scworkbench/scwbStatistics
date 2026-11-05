@@ -98,3 +98,10 @@ Rows contribute equally, including repeated observations. Its long native output
 keeps first-occurrence group order, declared value-column order, total group rows
 and independent finite denominators. Empty inputs produce typed empty tables;
 missing groups/nonfinite values error by default, with explicit drop/omit modes.
+
+`keyed_project` copies explicit source columns into an explicit map in map row
+order. Unique composite source keys, repeated map keys and exact corresponding
+key types are required. Renames are explicit and collisions reject. Unmatched
+keys error by default; `keep` retains typed missing projections. Use durable
+artifact or staged native references for replay; literals alone do not retain a
+source boundary. No arithmetic, implicit coercion or arbitrary row expansion.

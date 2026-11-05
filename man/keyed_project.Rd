@@ -1,0 +1,7 @@
+\name{keyed_project}
+\alias{keyed_project}
+\alias{scwbstatistics::keyed_project}
+\title{Typed Keyed Projection in Map Order}
+\description{Copy explicitly selected source columns onto an explicit key map, preserving map rows and ordinary column types without arithmetic.}
+\details{Inputs source and map are obs_table references. For replay, use retained artifact or staged native references rather than unretained anonymous rows. Required source_keys/map_keys are positive ordered composite mappings with exactly identical corresponding scalar types; integer/double coercion is rejected. Keys must be finite, nonmissing and nonempty. Source keys must be unique; repeated map keys are allowed. Matching compares typed columns directly without delimiter encoding or arbitrary many-to-many expansion.
+Required source_columns/output_columns are equal-length unique lists. New names must not collide with any map column. Output projected contains all original map columns followed by renamed source columns, in exact map row order. Ordinary integer/double/logical/character projected values retain their types and values, including typed missing values, nonfinite values and signed zero. unmatched_policy defaults error; keep retains unmatched map rows with typed missing projections. Empty maps produce typed zero-row output; empty sources obey the same unmatched policy. No expressions, callbacks, key coercion, inferred joins or map-row multiplication.}

@@ -1,11 +1,11 @@
 Package: scwbStatistics
 Type: Package
 Title: Statistical Operations for scworkbench
-Version: 0.1.5
+Version: 0.1.6
 Authors@R: person("Hendrik A.", "de Weerd", role = c("aut", "cre"), email = "dirkdeweerd.work@gmail.com")
 Description: Explicitly activated operation-pack current contract implementations of
     terminal differential, marker, association, comparison, feature-trend,
-    keyed group-contrast, and keyed numeric-comparison statistics for scworkbench.
+    keyed group-contrast, keyed numeric-comparison, group reduction and keyed projection statistics for scworkbench.
     Installation is inert; scworkbench remains the
     sole owner of bundle state, staging, publication, and provenance.
 License: MIT + file LICENSE
