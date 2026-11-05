@@ -86,3 +86,9 @@ The existing explicit promotion closure is preserved, including both keyed
 numeric comparison outputs. Observation detail semantics declare the method's
 actual table-type/entity-kind pairs. Core owns all persistence and provenance.
 Run `Rscript tests/run_contract_tests.R` with matching private core/pack installs.
+
+`matrix_group_reduce` consumes a selected matrix and categorical metadata field, aligning labels explicitly by cell IDs. It emits native long feature/group
+means with total group cell counts and separate finite-value denominators. Feature
+partitions bound reads; partition size cannot change arithmetic order. Sparse zeros
+are observations. Missing labels and nonfinite values error by default; explicit
+`drop`/`omit` policies record their disposition. See its installed help.

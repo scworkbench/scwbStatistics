@@ -3,7 +3,7 @@
   "namespace": "scwbstatistics",
   "package": {
     "name": "scwbStatistics",
-    "version": "0.1.3"
+    "version": "0.1.4"
   },
   "backend": "R",
   "entry_point": "scwbStatistics::register_operation_pack",
@@ -1332,6 +1332,171 @@
           "summary"
         ]
       }
+    },
+    {
+      "name": "matrix_group_reduce",
+      "qualified_name": "scwbstatistics::matrix_group_reduce",
+      "title": "Matrix Group Means and Counts",
+      "description": "Unweighted per-feature group means over bounded feature partitions. Sparse zeros count; total group cells and per-feature finite counts remain distinct.",
+      "runner": ".run_matrix_group_reduce",
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "participation": "selected",
+          "feature_selection_parameter": "features",
+          "read_mode": "ordered_features",
+          "block_size_parameter": "chunk_size",
+          "reader_name": "matrix_chunks"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "default": null,
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "chunk_size": {
+            "type": "integer",
+            "default": 32,
+            "minimum": 1,
+            "maximum": 4096
+          },
+          "missing_group_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "drop"
+            ],
+            "default": "error"
+          },
+          "nonfinite_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "omit"
+            ],
+            "default": "error"
+          },
+          "group_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "group_field"
+        ]
+      },
+      "parameter_bindings": [
+        {
+          "parameter": "features",
+          "policy": "feature_ids_or_all_v1",
+          "input": "matrix"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "summaries",
+          "kind": "obs_table",
+          "table_type": "matrix_group_reduce",
+          "entity_kind": "feature_group"
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.1,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "promotion_closure": {
+        "summaries": [
+          "summaries"
+        ]
+      },
+      "public_interface": {
+        "intent": [
+          "statistics",
+          "group_reduction"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Selected matrix",
+            "help": "Feature-by-cell values read in feature partitions."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group_field",
+            "type": "string",
+            "help": "Required categorical metadata field; authenticated in selected matrix cell order, preserving missing labels."
+          },
+          {
+            "name": "features",
+            "type": "string_vec",
+            "help": "Optional ordered feature selection."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Maximum features per authenticated partition."
+          },
+          {
+            "name": "missing_group_policy",
+            "type": "string",
+            "help": "error by default, or drop unlabelled selected cells."
+          },
+          {
+            "name": "nonfinite_policy",
+            "type": "string",
+            "help": "error by default, or omit per-feature nonfinite observations; empty denominator yields NA."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "summaries",
+            "description": "Feature-major/group-order means, total cells, finite n_valid and n_dropped."
+          }
+        ]
+      },
+      "registry_reads": [
+        {
+          "name": "cell_groups",
+          "kind": "ordered_cell_metadata",
+          "matrix_input": "matrix",
+          "field_parameters": [
+            {
+              "parameter": "group_field",
+              "role": "categorical",
+              "cardinality": "zero_or_one"
+            }
+          ],
+          "row_order": "matrix_effective_cell_order_v1",
+          "missing_value_policy": "preserve_null_v1"
+        }
+      ]
     }
   ]
 }
