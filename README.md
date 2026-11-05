@@ -105,3 +105,11 @@ key types are required. Renames are explicit and collisions reject. Unmatched
 keys error by default; `keep` retains typed missing projections. Use durable
 artifact or staged native references for replay; literals alone do not retain a
 source boundary. No arithmetic, implicit coercion or arbitrary row expansion.
+
+A public composed qualification recipe is in
+`tests/recipes/generic_reductions_chain.R`: count matrix and categorical metadata
+plus one admitted design table feed matrix/table reduction, directed contrasts,
+projection and numeric comparison through staged references. Source admission
+requires independently accepted local core `d4fbc6f` (not published/integrated).
+The recipient prepares only the public ground boundary and replays the five
+analytical ancestors; it copies no scientific intermediate into its destination.
