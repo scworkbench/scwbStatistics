@@ -118,3 +118,17 @@ Matrix grouping accepts TEXT/INTEGER metadata labels only. REAL metadata rejects
 before grouping: explicit source labels are required to prevent lossy numeric
 category rendering from merging distinct values. This guard changes no core or
 existing operation semantics.
+
+## Explicit identifier crosswalks (0.1.7)
+
+`scwbstatistics::keyed_identifier_map` accepts provenance-bound `records` and
+`mapping` observation tables with explicit character key columns and source/target
+namespaces. It emits a correspondence table, a complete mapping-row audit and a
+summary. Each input row expands to every valid supplied mapping row in original
+mapping order. Unmatched and missing IDs remain visible. Distinct target/source
+counts expose one-to-many and many-to-one relationships. Duplicate mapping rows
+remain present with their pair multiplicity. The correspondence retains original
+IDs and one-based input and mapping row ordinals. See
+`help("keyed_identifier_map", package="scwbStatistics")`.
+
+`keyed_project` projects payload columns from unique composite source keys in map-row order. `keyed_identifier_map` expands every supplied valid crosswalk row and reports namespace cardinality, ambiguity and invalid mapping records.

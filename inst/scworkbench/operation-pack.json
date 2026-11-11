@@ -3,7 +3,7 @@
   "namespace": "scwbstatistics",
   "package": {
     "name": "scwbStatistics",
-    "version": "0.1.6"
+    "version": "0.1.7"
   },
   "backend": "R",
   "entry_point": "scwbStatistics::register_operation_pack",
@@ -1772,6 +1772,110 @@
             "name": "projected",
             "description": "All map columns/rows in original order, followed by explicitly renamed source columns."
           }
+        ]
+      }
+    },
+    {
+      "name": "keyed_identifier_map",
+      "qualified_name": "scwbstatistics::keyed_identifier_map",
+      "title": "Apply an explicit identifier crosswalk",
+      "description": "Preserve original identifiers and supplied mapping rows with ambiguity, missing-key and duplicate auditing.",
+      "runner": ".run_keyed_identifier_map",
+      "inputs": [
+        {
+          "name": "records",
+          "kind": "obs_table",
+          "participation": "reference",
+          "reference_policy": "completed_producer_bound_v1"
+        },
+        {
+          "name": "mapping",
+          "kind": "obs_table",
+          "participation": "reference",
+          "reference_policy": "completed_producer_bound_v1"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "matches",
+          "kind": "obs_table",
+          "table_type": "identifier_map_matches",
+          "entity_kind": "generic"
+        },
+        {
+          "name": "mapping_audit",
+          "kind": "obs_table",
+          "table_type": "identifier_map_mapping_audit",
+          "entity_kind": "generic"
+        },
+        {
+          "name": "summary",
+          "kind": "obs_table",
+          "table_type": "identifier_map_summary",
+          "entity_kind": "generic"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "record_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target_namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "memory_bytes": {
+            "type": "integer",
+            "minimum": 1048576,
+            "maximum": 2147483647,
+            "default": 536870912
+          },
+          "max_output_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "default": 1000000
+          }
+        },
+        "required": [
+          "record_key",
+          "source_key",
+          "target_key",
+          "source_namespace",
+          "target_namespace"
+        ]
+      },
+      "dependencies": [],
+      "promotion_closure": {
+        "matches": [
+          "matches",
+          "mapping_audit",
+          "summary"
+        ],
+        "mapping_audit": [
+          "matches",
+          "mapping_audit",
+          "summary"
+        ],
+        "summary": [
+          "matches",
+          "mapping_audit",
+          "summary"
         ]
       }
     }

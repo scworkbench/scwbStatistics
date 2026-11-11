@@ -19,7 +19,8 @@ register_operation_pack <- function() {
       `scwbstatistics::keyed_numeric_compare` = .run_keyed_numeric_compare,
       `scwbstatistics::matrix_group_reduce` = .run_matrix_group_reduce,
       `scwbstatistics::table_group_reduce` = .run_table_group_reduce,
-      `scwbstatistics::keyed_project` = .run_keyed_project
+      `scwbstatistics::keyed_project` = .run_keyed_project,
+      `scwbstatistics::keyed_identifier_map` = .run_keyed_identifier_map
     )
   )
 }
