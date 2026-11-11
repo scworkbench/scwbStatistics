@@ -86,3 +86,15 @@ The existing explicit promotion closure is preserved, including both keyed
 numeric comparison outputs. Observation detail semantics declare the method's
 actual table-type/entity-kind pairs. Core owns all persistence and provenance.
 Run `Rscript tests/run_contract_tests.R` with matching private core/pack installs.
+
+## Explicit identifier crosswalks
+
+`scwbstatistics::keyed_identifier_map` accepts provenance-bound `records` and
+`mapping` observation tables with explicit character key columns and source/target
+namespaces. It emits a correspondence table, a complete mapping-row audit and a
+summary. Each input row expands to every valid supplied mapping row in original
+mapping order. Unmatched and missing IDs remain visible. Distinct target/source
+counts expose one-to-many and many-to-one relationships. Duplicate mapping rows
+remain present with their pair multiplicity. The correspondence retains original
+IDs and one-based input and mapping row ordinals. See
+`help("keyed_identifier_map", package="scwbStatistics")`.
