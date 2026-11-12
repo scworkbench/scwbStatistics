@@ -9,15 +9,13 @@ wb_operation_pack_load("scwbStatistics")
 wb_list_ops()
 ```
 
-It contributes `scwbstatistics::de_wilcox`,
-`scwbstatistics::markers_topn`, `scwbstatistics::cell_vector_assoc`,
-`scwbstatistics::cell_vector_association`,
-`scwbstatistics::cell_vector_compare`,
-`scwbstatistics::feature_trend_spearman`,
-`scwbstatistics::keyed_group_contrast`, and
-`scwbstatistics::keyed_numeric_compare`. Unqualified calls resolve only when
-one active operation has that short name; provenance records the qualified
-identity.
+It contributes twelve operations: `de_wilcox`, `markers_topn`,
+`cell_vector_assoc`, `cell_vector_association`, `cell_vector_compare`,
+`feature_trend_spearman`, `keyed_group_contrast`, `keyed_numeric_compare`,
+`matrix_group_reduce`, `table_group_reduce`, `keyed_project`, and
+`keyed_identifier_map`, all under the `scwbstatistics::` namespace.
+Unqualified calls resolve only when one active operation has that short name;
+provenance records the qualified identity.
 
 Core resolves typed inputs and owns identifiers, private staging, promotion,
 invocation facts, provenance, and bundle publication. The pack receives only typed
@@ -37,14 +35,11 @@ per batch, merges in feature order, and applies `p_adjust_method` once to the
 complete merged universe. Core authenticates this declaration and retains its
 own observed reader-call batches before permitting publication.
 
-The 0.1.1 compatibility revision migrated only the feature-trend read schedule to
-core-issued typed feature partitions. Statistics are combined before ONE global
-p-value adjustment; method/defaults/output meanings remain unchanged. Requires
-core >=0.1.1,<0.2.0 and ABI4. The other five operation declarations are unchanged.
-Prior ABI2 pack/definition identities and profile receipts are not reused.
-The 0.1.1 checkpoint contained the six original operations. Version 0.1.2 adds
-the seventh operation below. No pseudobulk operation is included.
-See notes/abi4_compatibility.md for the earlier migration contract.
+The current declaration uses core-issued typed feature partitions. Statistics
+are combined before one global p-value adjustment; changing chunk size does not
+change scientific ordering or defaults. Historical numbered-ABI identities and
+profile receipts remain historical evidence and are not reused as the current
+installed instance identity.
 
 ## Keyed directed group contrasts (0.1.2)
 
@@ -55,12 +50,11 @@ group sizes can be declared and retained alongside original paired values and
 map metadata. Duplicate keys/pairs, missing matches, nonfinite values and
 mismatched units reject the run. No DE test or design inference is performed.
 See `help("keyed_group_contrast", package="scwbStatistics")` for the complete
-column, policy, ordering and materialization contract. All six existing methods
-retain their accepted declarations and scientific implementations.
+column, policy, ordering and materialization contract. The pre-existing methods retain their accepted scientific implementations.
 
 ## Keyed paired numeric comparison (0.1.3)
 
-The eighth operation, `scwbstatistics::keyed_numeric_compare`, consumes two
+`scwbstatistics::keyed_numeric_compare` consumes two
 non-cell observation tables with explicit corresponding composite key and value
 columns. `compare_space` is REQUIRED: choose `raw` for magnitude/error or `rank`
 for average-tie ranks within each declared group/value pair. It rejects duplicate
@@ -75,8 +69,8 @@ policies. The seven accepted operations retain their definitions/implementations
 
 ## Current declaration migration
 
-The current declaration retains all eight scientific methods, parameter schemas
-and defaults. DE, marker and trend feature tables carry their actual ordered
+The current declaration retains the scientific parameter schemas and defaults
+of its twelve methods. DE, marker and trend feature tables carry their actual ordered
 feature associations and explicit matrix link; filtered, empty and repeated
 feature rows retain that meaning. The grouped association summary remains
 unlinked. Matrix selections use the same native getter: one bounded indexed
@@ -110,7 +104,8 @@ A public composed qualification recipe is in
 `tests/recipes/generic_reductions_chain.R`: count matrix and categorical metadata
 plus one admitted design table feed matrix/table reduction, directed contrasts,
 projection and numeric comparison through staged references. Source admission
-requires independently accepted local core `d4fbc6f` (not published/integrated).
+uses the compatible core's public source-admission APIs; use the distribution's
+source lock and installation receipt to identify the qualified source.
 The recipient prepares only the public ground boundary and replays the five
 analytical ancestors; it copies no scientific intermediate into its destination.
 
