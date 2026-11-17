@@ -3,7 +3,7 @@
   "namespace": "scwbstatistics",
   "package": {
     "name": "scwbStatistics",
-    "version": "0.1.7"
+    "version": "0.1.8"
   },
   "backend": "R",
   "entry_point": "scwbStatistics::register_operation_pack",
@@ -1878,6 +1878,233 @@
           "summary"
         ]
       }
+    },
+    {
+      "name": "membership_contrast_summary",
+      "qualified_name": "scwbstatistics::membership_contrast_summary",
+      "title": "Explicit Membership Paired Cohort Summaries",
+      "description": "Exact local reference mean/median, paired query-self differences and equal-query cohort distributions over explicit overlapping memberships; bounded tiles and small native summaries, without biological inference.",
+      "runner": ".run_membership_contrast_summary",
+      "inputs": [
+        {
+          "name": "memberships",
+          "kind": "obs_table",
+          "participation": "reference"
+        },
+        {
+          "name": "queries",
+          "kind": "obs_table",
+          "participation": "reference"
+        },
+        {
+          "name": "reference_matrix",
+          "kind": "matrix",
+          "participation": "reference",
+          "required": false,
+          "read_mode": "indexed_multipass",
+          "block_size_parameter": "cell_chunk_size",
+          "feature_selection_parameter": "features"
+        },
+        {
+          "name": "query_matrix",
+          "kind": "matrix",
+          "participation": "reference",
+          "required": false,
+          "read_mode": "indexed_multipass",
+          "block_size_parameter": "cell_chunk_size",
+          "feature_selection_parameter": "features"
+        },
+        {
+          "name": "reference_signal",
+          "kind": "cell_vector_family",
+          "participation": "reference",
+          "required": false
+        },
+        {
+          "name": "query_signal",
+          "kind": "cell_vector_family",
+          "participation": "reference",
+          "required": false
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "query_column": {
+            "type": "string",
+            "minLength": 1,
+            "default": "query_cell_id"
+          },
+          "member_column": {
+            "type": "string",
+            "minLength": 1,
+            "default": "cell_id"
+          },
+          "cohort_column": {
+            "type": "string",
+            "minLength": 1,
+            "default": "cohort_id"
+          },
+          "self_column": {
+            "type": "string",
+            "minLength": 1,
+            "default": "self_cell_id"
+          },
+          "baseline": {
+            "type": "string",
+            "enum": [
+              "mean",
+              "median"
+            ],
+            "default": "median"
+          },
+          "query_unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference_unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "default": null,
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "signal_keys": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "default": null,
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "feature_chunk_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256,
+            "default": 32
+          },
+          "cell_chunk_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536,
+            "default": 4096
+          },
+          "query_chunk_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4096,
+            "default": 512
+          },
+          "max_membership_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "default": 10000000
+          },
+          "max_output_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "default": 1000000
+          },
+          "max_buffer_values": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "default": 16000000
+          },
+          "detection_threshold": {
+            "type": "number",
+            "default": 0
+          },
+          "direction_tolerance": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          },
+          "missing_member_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "drop"
+            ],
+            "default": "error"
+          },
+          "nonfinite_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "omit"
+            ],
+            "default": "error"
+          },
+          "empty_query_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "drop"
+            ],
+            "default": "error"
+          }
+        },
+        "required": [
+          "query_unit",
+          "reference_unit"
+        ],
+        "additionalProperties": false
+      },
+      "outputs": [
+        {
+          "name": "summaries",
+          "kind": "obs_table",
+          "table_type": "membership_contrast_summary",
+          "entity_kind": "signal_cohort"
+        }
+      ],
+      "promotion_closure": {
+        "summaries": [
+          "summaries"
+        ]
+      },
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.13,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        },
+        {
+          "requirement_id": "matrixstats_runtime",
+          "kind": "r_package",
+          "name": "matrixStats",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=1.5.0,<2.0.0"
+          },
+          "disposition": "required",
+          "import_probe": "colMedians"
+        }
+      ]
     }
   ]
 }

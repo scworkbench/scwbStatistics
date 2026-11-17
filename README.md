@@ -9,7 +9,7 @@ wb_operation_pack_load("scwbStatistics")
 wb_list_ops()
 ```
 
-It contributes twelve operations: `de_wilcox`, `markers_topn`,
+It contributes thirteen operations: `membership_contrast_summary`, `de_wilcox`, `markers_topn`,
 `cell_vector_assoc`, `cell_vector_association`, `cell_vector_compare`,
 `feature_trend_spearman`, `keyed_group_contrast`, `keyed_numeric_compare`,
 `matrix_group_reduce`, `table_group_reduce`, `keyed_project`, and
@@ -70,7 +70,7 @@ policies. The seven accepted operations retain their definitions/implementations
 ## Current declaration migration
 
 The current declaration retains the scientific parameter schemas and defaults
-of its twelve methods. DE, marker and trend feature tables carry their actual ordered
+of its original twelve methods. DE, marker and trend feature tables carry their actual ordered
 feature associations and explicit matrix link; filtered, empty and repeated
 feature rows retain that meaning. The grouped association summary remains
 unlinked. Matrix selections use the same native getter: one bounded indexed
@@ -127,3 +127,13 @@ IDs and one-based input and mapping row ordinals. See
 `help("keyed_identifier_map", package="scwbStatistics")`.
 
 `keyed_project` projects payload columns from unique composite source keys in map-row order. `keyed_identifier_map` expands every supplied valid crosswalk row and reports namespace cardinality, ambiguity and invalid mapping records.
+
+`membership_contrast_summary` consumes explicit query/reference memberships and
+a query/self/cohort design, with independent reference/query matrix or score-family
+sources. It computes exact local means/medians, paired differences and type7
+cohort quartiles/IQR, direction and threshold fractions, with equal query
+weighting even when neighborhood degrees differ. Only signal/cohort summaries
+are retained. Sparse matrix zeros count; absent family tuples do not become zeros.
+Units, duplicate/missing/nonfinite/empty policies, finite denominators and output
+cardinality are explicit. See its installed help for the complete bounded-read
+and statistical contract. The original twelve methods are unchanged.

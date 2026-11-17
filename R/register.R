@@ -9,6 +9,7 @@ register_operation_pack <- function() {
   scworkbench::wb_operation_pack_register(
     system.file("scworkbench", "operation-pack.json", package = "scwbStatistics"),
     list(
+      `scwbstatistics::membership_contrast_summary` = .run_membership_contrast_summary,
       `scwbstatistics::de_wilcox` = .run_de_wilcox,
       `scwbstatistics::markers_topn` = .run_markers_topn,
       `scwbstatistics::cell_vector_assoc` = .run_cell_vector_assoc,

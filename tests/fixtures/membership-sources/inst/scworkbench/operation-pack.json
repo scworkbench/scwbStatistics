@@ -1,0 +1,118 @@
+{
+  "schema_version": "scworkbench.operation_pack.current",
+  "namespace": "membershipsourcetest",
+  "package": {
+    "name": "scwbMembershipSourceTest",
+    "version": "0.0.1"
+  },
+  "backend": "R",
+  "entry_point": "scwbMembershipSourceTest::register_operation_pack",
+  "operations": [
+    {
+      "name": "emit",
+      "qualified_name": "membershipsourcetest::emit",
+      "runner": ".emit",
+      "title": "Copy owned sources",
+      "description": "Native source fixture with fixed owned feature axes.",
+      "inputs": [
+        {
+          "name": "reference_matrix",
+          "kind": "matrix",
+          "participation": "reference",
+          "read_mode": "indexed_selection",
+          "block_size_parameter": "chunk_size"
+        },
+        {
+          "name": "query_matrix",
+          "kind": "matrix",
+          "participation": "reference",
+          "read_mode": "indexed_selection",
+          "block_size_parameter": "chunk_size"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reference_signal",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous"
+        },
+        {
+          "name": "query_signal",
+          "kind": "cell_vector_family",
+          "value_kind": "continuous"
+        }
+      ],
+      "dimension_policies": [
+        {
+          "output": "reference_signal",
+          "policy": "authenticated_output_axes_v1",
+          "shape": "cell_key_cartesian",
+          "cell_axis": {
+            "source": "distinct_input_cells_first_occurrence_v1",
+            "input": "reference_matrix"
+          },
+          "key_axis": {
+            "source": "declared_keys_with_optional_prefix_v1",
+            "keys": [
+              "g1",
+              "g2",
+              "zero"
+            ],
+            "prefix_parameter": "prefix"
+          },
+          "row_order": "key_major_then_cell_v1",
+          "missing_values": "canonical_null_allowed"
+        },
+        {
+          "output": "query_signal",
+          "policy": "authenticated_output_axes_v1",
+          "shape": "cell_key_cartesian",
+          "cell_axis": {
+            "source": "distinct_input_cells_first_occurrence_v1",
+            "input": "query_matrix"
+          },
+          "key_axis": {
+            "source": "declared_keys_with_optional_prefix_v1",
+            "keys": [
+              "g1",
+              "g2",
+              "zero"
+            ],
+            "prefix_parameter": "prefix"
+          },
+          "row_order": "key_major_then_cell_v1",
+          "missing_values": "canonical_null_allowed"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "chunk_size": {
+            "type": "integer",
+            "default": 1024,
+            "minimum": 1
+          },
+          "prefix": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "additionalProperties": false
+      },
+      "promotion_closure": {
+        "reference_signal": [
+          "reference_signal",
+          "query_signal"
+        ],
+        "query_signal": [
+          "reference_signal",
+          "query_signal"
+        ]
+      },
+      "dependencies": []
+    }
+  ]
+}
