@@ -41,7 +41,10 @@
   reference_cells<-unique(as.character(rg$cells))
   needed<-reference_cells[reference_cells%in%unique(admitted[[mc]])]
   .mcs_assert(params$empty_query_policy=='drop'||all(lengths(grouped)>0L),'empty admitted query membership.')
-  groups<-lapply(grouped,match,table=needed)
+  # Build the source-ID index once, rather than rebuilding its hash per query.
+  member_index<-match(unlist(grouped,use.names=FALSE),needed)
+  groups<-split(member_index,factor(rep(seq_along(grouped),lengths(grouped)),
+    levels=seq_along(grouped)),drop=FALSE)
   estimate<-min(length(keys),params$feature_chunk_size)*(length(needed)+10*length(query_ids)+
     3*max(c(0L,lengths(groups)))*min(length(query_ids),params$query_chunk_size))
   .mcs_assert(estimate<=params$max_buffer_values,'estimated transient value budget exceeded; reduce chunk sizes.')
