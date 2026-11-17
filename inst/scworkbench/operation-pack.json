@@ -3,7 +3,7 @@
   "namespace": "scwbstatistics",
   "package": {
     "name": "scwbStatistics",
-    "version": "0.1.8"
+    "version": "0.1.9"
   },
   "backend": "R",
   "entry_point": "scwbStatistics::register_operation_pack",
@@ -1903,7 +1903,8 @@
           "required": false,
           "read_mode": "indexed_multipass",
           "block_size_parameter": "cell_chunk_size",
-          "feature_selection_parameter": "features"
+          "feature_selection_parameter": "features",
+          "access_pattern": "feature_tiled"
         },
         {
           "name": "query_matrix",
@@ -1912,7 +1913,8 @@
           "required": false,
           "read_mode": "indexed_multipass",
           "block_size_parameter": "cell_chunk_size",
-          "feature_selection_parameter": "features"
+          "feature_selection_parameter": "features",
+          "access_pattern": "feature_tiled"
         },
         {
           "name": "reference_signal",
@@ -2088,21 +2090,10 @@
           "name": "scworkbench",
           "version": {
             "scheme": "r_package_version_constraint_v1",
-            "specifier": ">=0.1.13,<0.2.0"
+            "specifier": ">=0.1.14,<0.2.0"
           },
           "disposition": "required",
           "import_probe": "wb_prim_obs_table"
-        },
-        {
-          "requirement_id": "matrixstats_runtime",
-          "kind": "r_package",
-          "name": "matrixStats",
-          "version": {
-            "scheme": "r_package_version_constraint_v1",
-            "specifier": ">=1.5.0,<2.0.0"
-          },
-          "disposition": "required",
-          "import_probe": "colMedians"
         }
       ]
     }

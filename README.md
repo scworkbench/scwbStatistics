@@ -137,3 +137,11 @@ are retained. Sparse matrix zeros count; absent family tuples do not become zero
 Units, duplicate/missing/nonfinite/empty policies, finite denominators and output
 cardinality are explicit. See its installed help for the complete bounded-read
 and statistical contract. The original twelve methods are unchanged.
+
+The membership reducer uses a bounded native numerical helper with at most two
+OpenMP workers (serial when OpenMP is unavailable or limited to one worker).
+Each neighborhood and cohort retains its ordered arithmetic fold; workers own
+separate output positions and scratch buffers. Exact local medians and paired
+type-7 quartiles, missing-value denominators, equal query weights and policies
+are unchanged. Building this pack requires C++11; no additional runtime package
+is required. Feature-tiled matrix access uses core's private temporary read plan.
