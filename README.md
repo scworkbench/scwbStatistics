@@ -145,3 +145,16 @@ separate output positions and scratch buffers. Exact local medians and paired
 type-7 quartiles, missing-value denominators, equal query weights and policies
 are unchanged. Building this pack requires C++11; no additional runtime package
 is required. Feature-tiled matrix access uses core's private temporary read plan.
+
+### Grouped detection (0.1.10)
+
+`scwbstatistics::grouped_detection_summary` reads selected matrix features over
+selected cells and aligned categorical `group_field` / optional `stratum_field`.
+Strict `value > detection_threshold` (default0) includes sparse zeros as measured.
+Request pairs explicitly, for example
+`pairs=list(list(key='a_b',feature_a='a',feature_b='b'))`.
+Each pair returns shared-denominator marginals and `n00/n01/n10/n11`; standalone
+feature denominators may differ when measurements are missing. No pairs are
+inferred. See `?grouped_detection_summary` and the installed
+`examples/grouped_detection_recipe.R` for policy, limits, depth-strata preparation
+and existing-selector recipes. Preparation remains external to this operation.

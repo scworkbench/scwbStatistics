@@ -3,7 +3,7 @@
   "namespace": "scwbstatistics",
   "package": {
     "name": "scwbStatistics",
-    "version": "0.1.9"
+    "version": "0.1.10"
   },
   "backend": "R",
   "entry_point": "scwbStatistics::register_operation_pack",
@@ -2094,6 +2094,244 @@
           },
           "disposition": "required",
           "import_probe": "wb_prim_obs_table"
+        }
+      ]
+    },
+    {
+      "name": "grouped_detection_summary",
+      "qualified_name": "scwbstatistics::grouped_detection_summary",
+      "title": "Grouped Detection and Explicit Co-detection",
+      "description": "Strict threshold detection over selected features and cells, grouped by aligned categorical labels and optional strata. Explicit pairs retain shared-denominator marginals and all four contingency counts; no automatic pairs.",
+      "runner": ".run_grouped_detection_summary",
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "participation": "selected",
+          "feature_selection_parameter": "features",
+          "read_mode": "ordered_cells",
+          "block_size_parameter": "cell_chunk_size",
+          "reader_name": "matrix_chunks"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "group_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "stratum_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null,
+            "minLength": 1
+          },
+          "pairs": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "default": null,
+            "maxItems": 128,
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "feature_a": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "feature_b": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "key",
+                "feature_a",
+                "feature_b"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "detection_threshold": {
+            "type": "number",
+            "default": 0
+          },
+          "cell_chunk_size": {
+            "type": "integer",
+            "default": 4096,
+            "minimum": 1,
+            "maximum": 65536
+          },
+          "max_buffer_values": {
+            "type": "integer",
+            "default": 16777216,
+            "minimum": 1,
+            "maximum": 16777216
+          },
+          "max_output_rows": {
+            "type": "integer",
+            "default": 100000,
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "missing_label_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "drop"
+            ],
+            "default": "error"
+          },
+          "nonfinite_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "omit"
+            ],
+            "default": "error"
+          }
+        },
+        "required": [
+          "features",
+          "group_field"
+        ],
+        "additionalProperties": false
+      },
+      "parameter_bindings": [],
+      "outputs": [
+        {
+          "name": "summaries",
+          "kind": "obs_table",
+          "table_type": "grouped_detection_summary",
+          "entity_kind": "feature_group_stratum"
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.14,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_obs_table"
+        }
+      ],
+      "promotion_closure": {
+        "summaries": [
+          "summaries"
+        ]
+      },
+      "public_interface": {
+        "intent": [
+          "statistics",
+          "detection",
+          "co_detection"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Selected matrix",
+            "help": "Feature-by-cell values read in feature partitions."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "features",
+            "type": "string_vec",
+            "help": "features"
+          },
+          {
+            "name": "group_field",
+            "type": "string",
+            "help": "group field"
+          },
+          {
+            "name": "stratum_field",
+            "type": "string",
+            "help": "stratum field"
+          },
+          {
+            "name": "detection_threshold",
+            "type": "dbl",
+            "help": "detection threshold"
+          },
+          {
+            "name": "cell_chunk_size",
+            "type": "int",
+            "help": "cell chunk size"
+          },
+          {
+            "name": "max_buffer_values",
+            "type": "int",
+            "help": "max buffer values"
+          },
+          {
+            "name": "max_output_rows",
+            "type": "int",
+            "help": "max output rows"
+          },
+          {
+            "name": "missing_label_policy",
+            "type": "string",
+            "help": "missing label policy"
+          },
+          {
+            "name": "nonfinite_policy",
+            "type": "string",
+            "help": "nonfinite policy"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "summaries",
+            "description": "Compact counts/fractions, group sizes, eligible/missing counts and pair contingency cells. Explicit pairs supplied through the programmatic pairs parameter."
+          }
+        ]
+      },
+      "registry_reads": [
+        {
+          "name": "cell_labels",
+          "kind": "ordered_cell_metadata",
+          "matrix_input": "matrix",
+          "field_parameters": [
+            {
+              "parameter": "group_field",
+              "role": "categorical",
+              "cardinality": "zero_or_one"
+            },
+            {
+              "parameter": "stratum_field",
+              "role": "categorical",
+              "cardinality": "zero_or_one"
+            }
+          ],
+          "row_order": "matrix_effective_cell_order_v1",
+          "missing_value_policy": "preserve_null_v1"
         }
       ]
     }

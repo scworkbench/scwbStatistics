@@ -6,3 +6,11 @@
 
 - Add generic explicit-membership paired cohort summaries with independent reference matrices/families, exact local mean/median and type7 paired distributions, direction/detection and coverage. Feature/query tiles avoid retaining per-query full-genome artifacts. Uses the already locked matrixStats1.5.0 backend without a dependency upgrade. Existing non-cell methods remain unchanged.
 
+
+## 0.1.10
+
+- Add grouped_detection_summary for explicit selected features, categorical groups
+  and optional strata. One bounded cell pass produces detection summaries and
+  explicitly requested pair contingencies with shared eligible denominators.
+- Missing labels/nonfinite measurements reject by default, with explicit drop/omit
+  policies. No implicit pairs, assay metadata derivation or per-cell output.
