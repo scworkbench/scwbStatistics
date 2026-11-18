@@ -14,7 +14,7 @@
   .gds_assert(identical(metadata$schema,'scworkbench.ordered_cell_metadata.snapshot.v1')&&
     identical(as.character(unlist(metadata$cell_id,use.names=FALSE)),cells),'metadata cell order differs from matrix grant.')
   .gds_assert(length(metadata$fields)==length(wanted)&&
-    identical(vapply(metadata$fields,`[[`,'','name'),wanted)&&
+    identical(vapply(metadata$fields,`[[`,'','parameter'),c('group_field',if(!is.null(params$stratum_field))'stratum_field'))&&
     all(vapply(metadata$fields,function(x)identical(x$value_type,'categorical')&&x$storage_type%in%c('TEXT','INTEGER'),logical(1))),
     'group/stratum fields must be distinct lossless TEXT/INTEGER categorical labels; REAL metadata is rejected.')
   labels<-lapply(metadata$fields,function(field){

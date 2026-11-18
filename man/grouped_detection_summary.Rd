@@ -3,7 +3,7 @@
 \alias{scwbstatistics::grouped_detection_summary}
 \title{Grouped Detection and Explicit Co-detection}
 \description{Compact grouped and optionally stratified strict-threshold detection counts, including explicitly requested feature pairs.}
-\details{Invoke through \code{wb_session_run_op} with matrix, required ordered features (1--256), and group_field. Supply an optional distinct stratum_field. Fields must be aligned categorical TEXT/INTEGER metadata; REAL labels reject. Core selects the cell universe through cell_set or cell_ids and issues bounded ordered cell reads. There are no implicit feature pairs, weights, tests, or per-cell outputs.
+\details{Invoke through \code{wb_session_run_op} with matrix, required ordered features (1--256), and group_field. Supply an optional distinct stratum_field. Field names and stable metadata field IDs are accepted. Fields must be aligned categorical TEXT/INTEGER metadata; REAL labels reject. Core selects the cell universe through cell_set or cell_ids and issues bounded ordered cell reads. There are no implicit feature pairs, weights, tests, or per-cell outputs.
 
 The scalar detection_threshold defaults0; detection means finite value strictly greater than the threshold. Implicit sparse zeros are observed values, including when a negative threshold detects zero. For each feature, the eligible denominator is its finite measured cells within the labelled group/stratum. Missing_label_policy defaults error; drop explicitly excludes selected cells with NA/empty group or stratum. Nonfinite_policy defaults error; omit excludes NA, NaN and either infinity. Values in explicitly dropped unlabelled cells do not trigger the nonfinite error policy.
 

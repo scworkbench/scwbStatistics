@@ -3,8 +3,8 @@
  missing_label_policy='error',nonfinite_policy='omit');args<-list(...);defaults[names(args)]<-args;defaults}
 .gds_mock <- function(x,group,stratum=NULL,params=.gds_params(),sparse=FALSE) {
  cells<-colnames(x);features<-rownames(x);cursor<-0L;answer<-NULL
- fields<-list(list(name='group',value_type='categorical',storage_type='TEXT',values=lapply(group,function(v)if(is.na(v))NULL else v)))
- if(!is.null(stratum)) {params$stratum_field<-'stratum';fields[[2L]]<-list(name='stratum',value_type='categorical',storage_type='TEXT',values=lapply(stratum,function(v)if(is.na(v))NULL else v))}
+ fields<-list(list(parameter='group_field',name='group',value_type='categorical',storage_type='TEXT',values=lapply(group,function(v)if(is.na(v))NULL else v)))
+ if(!is.null(stratum)) {params$stratum_field<-'stratum';fields[[2L]]<-list(parameter='stratum_field',name='stratum',value_type='categorical',storage_type='TEXT',values=lapply(stratum,function(v)if(is.na(v))NULL else v))}
  readers<-list(cell_labels=function()list(schema='scworkbench.ordered_cell_metadata.snapshot.v1',cell_id=as.list(cells),fields=fields),
  matrix_chunks=function(){ids<-seq.int(cursor+1L,min(length(cells),cursor+params$cell_chunk_size));cursor<<-max(ids);v<-x[,ids,drop=FALSE];if(sparse)v<-Matrix::Matrix(v,sparse=TRUE);list(cell_id=cells[ids],feature_id=features,values=v)})
  scwbStatistics:::.run_grouped_detection_summary(readers,list(write_terminal_primitive=function(name,value)answer<<-value),params,list(inputs=list(matrix=list(cells=cells,features=features))))
@@ -30,7 +30,7 @@ test_grouped_detection_summary_oracle_chunk_sparse_contract <- function() {
   x<-matrix(sample(c(NA,NaN,Inf,-Inf,-1,0,0,0,1,2,4),3L*37L,replace=TRUE),3L,
    dimnames=list(c('Igkv','Igkc','Iglc3'),paste0('c',seq_len(37L))))
   group<-sample(c('tumor','healthy','g/1',NA,''),37L,TRUE);group[1:2]<-c('tumor','healthy')
-  stratum<-sample(c('depth_low','depth_high','s/1'),37L,TRUE)
+  stratum<-sample(c('depth_low','depth_high','s/1',NA,''),37L,TRUE)
   pairs<-list(list(key='kappa',feature_a='Igkv',feature_b='Igkc'),list(key='light',feature_a='Igkc',feature_b='Iglc3'))
   threshold<-c(-1,0,1)[(seed-1L)%%3L+1L]
   p<-.gds_params(pairs=pairs,missing_label_policy='drop',detection_threshold=threshold)
@@ -85,6 +85,10 @@ test_grouped_detection_summary_metadata_type_recipe_contract <- function() {
  r<-wb_operation_pack_sdk_run(b,'scwbstatistics::grouped_detection_summary',args)
  if(!r$ok)stop(r$error);invisible(wb_session_discard(r$result$session))
  stopifnot(identical(unique(r$result$run$outputs$summaries$table$group_id),c('2','1')))
+ args$group_field<-wb_metadata_field_resolve(b,'group_integer')$field_id[[1L]]
+ stable<-wb_operation_pack_sdk_run(b,'scwbstatistics::grouped_detection_summary',args)
+ if(!stable$ok)stop(stable$error);invisible(wb_session_discard(stable$result$session))
+ stopifnot(identical(stable$result$run$outputs$summaries$table,r$result$run$outputs$summaries$table))
  args$group_field<-'group_real';bad<-wb_operation_pack_sdk_run(b,'scwbstatistics::grouped_detection_summary',args)
  stopifnot(!bad$ok,bad$unchanged,grepl('lossless TEXT/INTEGER',conditionMessage(bad$error),fixed=TRUE))
  source(system.file('examples','grouped_detection_recipe.R',package='scwbStatistics'),local=TRUE)
