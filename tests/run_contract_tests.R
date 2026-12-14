@@ -26,6 +26,7 @@ if (!is.null(selected)) {
 }
 source(file.path(test_dir, "helper_statistics_fixture.R"), local = globalenv())
 source(file.path(test_dir, "helper_membership_sources.R"), local = globalenv())
+library(scworkbench)
 records <- list()
 for (file in files) {
   env <- new.env(parent = globalenv())
