@@ -25,6 +25,7 @@ if (!is.null(selected)) {
   if (length(files) != 1L) stop("unknown focused test file: ", selected)
 }
 source(file.path(test_dir, "helper_statistics_fixture.R"), local = globalenv())
+source(file.path(test_dir, "helper_membership_sources.R"), local = globalenv())
 records <- list()
 for (file in files) {
   env <- new.env(parent = globalenv())
