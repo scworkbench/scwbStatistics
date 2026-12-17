@@ -1,0 +1,51 @@
+library(scworkbench)
+# Owned numerical qualification and runnable public recipe. No SQL, private core
+# helpers, file-path capability construction or driver-side scientific adapters.
+generic_reductions_producer <- function(root) {
+  dir.create(root,recursive=TRUE,showWarnings=FALSE)
+  stopifnot('wb_import_table'%in%getNamespaceExports('scworkbench'))
+  wb_operation_pack_load('scwbStatistics')
+  b<-wb_init_bundle(file.path(root,'producer.bundle'));on.exit(try(wb_close_bundle(b),silent=TRUE),add=TRUE)
+  cells<-paste0('c',1:4)
+  values<-rbind(x=c(0,2,4,6),y=c(2,0,0,8));colnames(values)<-cells
+  wb_define_cells(b,cells,metadata=data.frame(cell_id=rev(cells),group=c('A','B','A','B')))
+  wb_attach_matrix(b,'counts',Matrix::Matrix(values,sparse=TRUE),layer='counts',feature_type='gene')
+  pairs<-data.frame(pair_id=c('p1','p2'),prediction_feature=c('x','y'),
+    target_feature=c('x','y'),target_group=c('B','B'),
+    reference_feature=c('x','y'),reference_group=c('A','A'))
+  source<-list(inputs=list(wb_source_input(source_id='owned_pair_design',role='design_map',
+    format='wb_primitive',scope='in_memory')))
+  map<-wb_import_table(b,wb_prim_obs_table(pairs,table_type='directed_design',entity_kind='pair'),
+    'pair_design',source,key_columns='pair_id')
+  costs<-list()
+  execute<-function(label,session,op,inputs){
+    start<-proc.time()[['elapsed']]
+    result<-wb_session_run_op(session,b,paste0('scwbstatistics::',op),inputs=c(inputs,list(min_cells=1L)))
+    costs[[label]]<<-proc.time()[['elapsed']]-start
+    result
+  }
+  matrix<-execute('matrix',wb_session_new(),'matrix_group_reduce',list(
+    matrix='counts',group_field='group',features=c('y','x'),chunk_size=1L))
+  table<-execute('table',matrix$session,'table_group_reduce',list(
+    table=wb_ref_run(matrix$run$run_id,'summaries'),group_columns='feature_id',value_columns='score_mean'))
+  contrast<-execute('contrast',table$session,'keyed_group_contrast',list(
+    summaries=wb_ref_run(matrix$run$run_id,'summaries'),pairs=map,
+    summary_keys=c('feature_id','group_id'),target_keys=c('target_feature','target_group'),
+    reference_keys=c('reference_feature','reference_group'),value_columns='score_mean',size_columns='n_cells_group'))
+  projected<-execute('projection',contrast$session,'keyed_project',list(
+    source=wb_ref_run(table$run$run_id,'summaries'),map=map,source_keys='feature_id',map_keys='prediction_feature',
+    source_columns='score_mean',output_columns='prediction'))
+  comparison<-execute('comparison',projected$session,'keyed_numeric_compare',list(
+    a=wb_ref_run(projected$run$run_id,'projected'),b=wb_ref_run(contrast$run$run_id,'contrasts'),
+    a_keys='pair_id',b_keys='pair__pair_id',a_values='prediction',b_values='difference',compare_space='raw'))
+  # Independent hand expectations, used only by this owned qualification fixture.
+  stopifnot(identical(matrix$run$outputs$summaries$table$feature_id,c('y','y','x','x')),
+    identical(matrix$run$outputs$summaries$table$score_mean,c(1,4,2,4)),
+    identical(table$run$outputs$summaries$table$score_mean,c(2.5,3)),
+    identical(projected$run$outputs$projected$table$prediction,c(3,2.5)),
+    identical(contrast$run$outputs$contrasts$table$difference,c(-2,-3)),
+    identical(comparison$run$outputs$summary$table$mse,27.625))
+  print(comparison$run$outputs$summary$table)
+  invisible(wb_session_discard(comparison$session))
+}
+generic_reductions_producer(tempfile())

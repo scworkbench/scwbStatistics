@@ -19,17 +19,23 @@
           "markers",
           "comparison"
         ],
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "Expression values on the same scale for both groups. Supply group_a and group_b explicitly."
+          }
+        ],
         "parameters": [
           {
             "name": "group_a",
             "type": "cell_ids_or_set",
-            "help": "Group A cells: vector of cell IDs or 'set:<name>'."
+            "help": "First comparison group as cell IDs or set:<name>. Supply at least two cells disjoint from group_b."
           },
           {
             "name": "group_b",
             "type": "cell_ids_or_set",
-            "help": "Group B cells: vector of cell IDs or 'set:<name>'."
+            "help": "Reference group as cell IDs or set:<name>. Supply at least two cells disjoint from group_a."
           },
           {
             "name": "features",
@@ -188,7 +194,18 @@
           "markers",
           "cluster"
         ],
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
+          },
+          {
+            "name": "clusters",
+            "label": "Clusters",
+            "help": "Categorical cell labels aligned to the analysis population. Each distinct label defines a cluster."
+          }
+        ],
         "parameters": [
           {
             "name": "features",
@@ -746,7 +763,18 @@
           "statistics",
           "trajectory"
         ],
-        "inputs": [],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
+          },
+          {
+            "name": "pseudotime",
+            "label": "Pseudotime",
+            "help": "Numeric progression values keyed by cell. Preserve the direction of the biological ordering."
+          }
+        ],
         "parameters": [
           {
             "name": "features",
@@ -771,7 +799,7 @@
           {
             "name": "chunk_size",
             "type": "int",
-            "help": "Chunk size for matrix slicing."
+            "help": "Number of feature rows read per block. Reduce this to limit working memory across many cells."
           }
         ],
         "outputs": [
@@ -1449,11 +1477,6 @@
         ],
         "parameters": [
           {
-            "name": "group_field",
-            "type": "string",
-            "help": "Required categorical TEXT/INTEGER metadata field; REAL fields reject with explicit-label guidance. Selected matrix cell order and missing labels are preserved."
-          },
-          {
             "name": "features",
             "type": "string_vec",
             "help": "Optional ordered feature selection."
@@ -1472,6 +1495,11 @@
             "name": "nonfinite_policy",
             "type": "string",
             "help": "error by default, or omit per-feature nonfinite observations; empty denominator yields NA."
+          },
+          {
+            "name": "group_field",
+            "type": "string",
+            "help": "Required categorical TEXT/INTEGER metadata field; REAL fields reject with explicit-label guidance. Selected matrix cell order and missing labels are preserved."
           }
         ],
         "outputs": [
@@ -1877,6 +1905,76 @@
           "mapping_audit",
           "summary"
         ]
+      },
+      "public_interface": {
+        "intent": [
+          "keyed",
+          "identifier",
+          "map"
+        ],
+        "inputs": [
+          {
+            "name": "records",
+            "label": "Records",
+            "help": "Imported record table with a column of source identifiers to resolve."
+          },
+          {
+            "name": "mapping",
+            "label": "Mapping",
+            "help": "Imported crosswalk with source and target identifier columns. Retain multiple matches for auditing."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "record_key",
+            "type": "string",
+            "help": "Column of the records table containing identifiers to translate."
+          },
+          {
+            "name": "source_key",
+            "type": "string",
+            "help": "Column in the mapping table containing IDs in the source namespace."
+          },
+          {
+            "name": "target_key",
+            "type": "string",
+            "help": "Column in the mapping table containing corresponding destination IDs."
+          },
+          {
+            "name": "source_namespace",
+            "type": "string",
+            "help": "Identifier system of the original records, for example a species-specific gene ID scheme."
+          },
+          {
+            "name": "target_namespace",
+            "type": "string",
+            "help": "Identifier system of the mapped values, for example gene symbols."
+          },
+          {
+            "name": "memory_bytes",
+            "type": "int",
+            "help": "Working memory limit in bytes. Reduce input size if the estimated allocation exceeds it."
+          },
+          {
+            "name": "max_output_rows",
+            "type": "int",
+            "help": "Maximum allowed number of result rows. Raise only after estimating the size of the expansion."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "matches",
+            "description": "Record-level matches with status for ambiguous, missing and unmatched identifiers."
+          },
+          {
+            "name": "mapping_audit",
+            "description": "Mapping row diagnostics, including duplicate pairs and invalid identifiers."
+          },
+          {
+            "name": "summary",
+            "description": "Input coverage and counts of ambiguous or invalid mappings for checking translation quality."
+          }
+        ]
       }
     },
     {
@@ -2095,7 +2193,154 @@
           "disposition": "required",
           "import_probe": "wb_prim_obs_table"
         }
-      ]
+      ],
+      "public_interface": {
+        "intent": [
+          "membership",
+          "contrast",
+          "summary"
+        ],
+        "inputs": [
+          {
+            "name": "memberships",
+            "label": "Memberships",
+            "help": "Table of query-to-member pairs. Supply unique membership rows using IDs in the reference data."
+          },
+          {
+            "name": "queries",
+            "label": "Queries",
+            "help": "Query design table linking each query to its own measurement and cohort."
+          },
+          {
+            "name": "reference_matrix",
+            "label": "Reference matrix",
+            "help": "Reference values by feature and member cell. Use the same units as the query matrix."
+          },
+          {
+            "name": "query_matrix",
+            "label": "Query matrix",
+            "help": "Observed values for each query cell on the reference measurement scale."
+          },
+          {
+            "name": "reference_signal",
+            "label": "Reference signal",
+            "help": "Reference signal family keyed by member cell. Pair with query_signal for signal comparisons."
+          },
+          {
+            "name": "query_signal",
+            "label": "Query signal",
+            "help": "Observed query signals with keys and units matching reference_signal."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query_column",
+            "type": "string",
+            "help": "Name of the query ID field shared by the membership and design tables."
+          },
+          {
+            "name": "member_column",
+            "type": "string",
+            "help": "Column in the membership table identifying the reference cell."
+          },
+          {
+            "name": "cohort_column",
+            "type": "string",
+            "help": "Column assigning each design row to a comparison cohort."
+          },
+          {
+            "name": "self_column",
+            "type": "string",
+            "help": "Column identifying the cell that supplies the observed query value."
+          },
+          {
+            "name": "baseline",
+            "type": "choice",
+            "help": "Statistic summarizing reference members for comparison with the observed value."
+          },
+          {
+            "name": "query_unit",
+            "type": "string",
+            "help": "Measurement unit of query values. Must be comparable to the reference unit."
+          },
+          {
+            "name": "reference_unit",
+            "type": "string",
+            "help": "Measurement unit of the reference values used to construct the baseline."
+          },
+          {
+            "name": "features",
+            "type": "string_vec",
+            "help": "Feature IDs to evaluate from the selected matrix. Use the same identifier convention as its row names."
+          },
+          {
+            "name": "signal_keys",
+            "type": "string_vec",
+            "help": "Names of signals to analyze from the input family. Match keys exactly."
+          },
+          {
+            "name": "feature_chunk_size",
+            "type": "int",
+            "help": "Number of feature rows processed together when summarizing reference members."
+          },
+          {
+            "name": "cell_chunk_size",
+            "type": "int",
+            "help": "Maximum number of cells processed per matrix block."
+          },
+          {
+            "name": "query_chunk_size",
+            "type": "int",
+            "help": "Number of query cells processed together. Reduce to bound distance or membership buffers."
+          },
+          {
+            "name": "max_membership_rows",
+            "type": "int",
+            "help": "Limit on input query-member pairs to constrain memory use."
+          },
+          {
+            "name": "max_output_rows",
+            "type": "int",
+            "help": "Maximum allowed number of result rows. Raise only after estimating the size of the expansion."
+          },
+          {
+            "name": "max_buffer_values",
+            "type": "int",
+            "help": "Upper bound on numeric values held in a working block. Reduce block sizes if exceeded."
+          },
+          {
+            "name": "detection_threshold",
+            "type": "dbl",
+            "help": "A value must exceed this cutoff on the input scale to count as detected."
+          },
+          {
+            "name": "direction_tolerance",
+            "type": "dbl",
+            "help": "Ignore differences within this tolerance when assigning direction relative to the baseline."
+          },
+          {
+            "name": "missing_member_policy",
+            "type": "choice",
+            "help": "Decide how to handle membership IDs that cannot be matched to reference cells."
+          },
+          {
+            "name": "nonfinite_policy",
+            "type": "choice",
+            "help": "Choose how missing or nonfinite measurements affect summary calculations."
+          },
+          {
+            "name": "empty_query_policy",
+            "type": "choice",
+            "help": "Decide how to handle queries with no usable members after filtering."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "summaries",
+            "description": "Cohort and feature or signal summaries of differences between queries and their member baselines."
+          }
+        ]
+      }
     },
     {
       "name": "grouped_detection_summary",
@@ -2263,47 +2508,52 @@
           {
             "name": "features",
             "type": "string_vec",
-            "help": "features"
+            "help": "Feature IDs to evaluate from the selected matrix. Use the same identifier convention as its row names."
           },
           {
             "name": "group_field",
             "type": "string",
-            "help": "group field"
+            "help": "Cell metadata column defining the groups for detection counts and fractions."
           },
           {
             "name": "stratum_field",
             "type": "string",
-            "help": "stratum field"
+            "help": "Optional cell metadata column for reporting detection separately within each stratum."
+          },
+          {
+            "name": "pairs",
+            "type": "list",
+            "help": "Explicit pairs of selected features for joint detection contingency counts."
           },
           {
             "name": "detection_threshold",
             "type": "dbl",
-            "help": "detection threshold"
+            "help": "A value must exceed this cutoff on the input scale to count as detected."
           },
           {
             "name": "cell_chunk_size",
             "type": "int",
-            "help": "cell chunk size"
+            "help": "Maximum number of cells processed per matrix block."
           },
           {
             "name": "max_buffer_values",
             "type": "int",
-            "help": "max buffer values"
+            "help": "Upper bound on numeric values held in a working block. Reduce block sizes if exceeded."
           },
           {
             "name": "max_output_rows",
             "type": "int",
-            "help": "max output rows"
+            "help": "Maximum allowed number of result rows. Raise only after estimating the size of the expansion."
           },
           {
             "name": "missing_label_policy",
             "type": "string",
-            "help": "missing label policy"
+            "help": "Reject missing group labels or drop affected cells before counting."
           },
           {
             "name": "nonfinite_policy",
             "type": "string",
-            "help": "nonfinite policy"
+            "help": "Choose how missing or nonfinite measurements affect summary calculations."
           }
         ],
         "outputs": [

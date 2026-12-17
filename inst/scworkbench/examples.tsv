@@ -1,0 +1,15 @@
+operation	file	arguments
+scwbstatistics::de_wilcox	groups.R	group_a,group_b
+scwbstatistics::markers_topn	groups.R	-
+scwbstatistics::cell_vector_assoc	groups.R	-
+scwbstatistics::cell_vector_association	groups.R	-
+scwbstatistics::cell_vector_compare	groups.R	-
+scwbstatistics::feature_trend_spearman	groups.R	-
+scwbstatistics::keyed_group_contrast	reductions.R	-
+scwbstatistics::keyed_numeric_compare	reductions.R	-
+scwbstatistics::matrix_group_reduce	reductions.R	-
+scwbstatistics::table_group_reduce	reductions.R	-
+scwbstatistics::keyed_project	reductions.R	-
+scwbstatistics::keyed_identifier_map	groups.R	-
+scwbstatistics::membership_contrast_summary	membership.R	reference_matrix,query_matrix
+scwbstatistics::grouped_detection_summary	groups.R	-

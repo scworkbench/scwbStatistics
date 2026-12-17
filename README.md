@@ -158,3 +158,25 @@ feature denominators may differ when measurements are missing. No pairs are
 inferred. See `?grouped_detection_summary` and the installed
 `examples/grouped_detection_recipe.R` for policy, limits, depth-strata preparation
 and existing-selector recipes. Preparation remains external to this operation.
+
+## Executable operation examples
+
+* [groups.R](inst/examples/groups.R) — Compare two disjoint groups, test trends, count detections and resolve identifiers using imported tables.
+* [reductions.R](inst/examples/reductions.R) — Reduce expression by group, align table keys and verify contrast estimates against hand calculations.
+* [membership.R](inst/examples/membership.R) — Compare query measurements against matched reference members using explicit cohort and membership tables.
+
+Each script creates a temporary bundle. The small datasets and computation
+budgets demonstrate the interfaces. Choose settings appropriate to the
+scientific question before analyzing real data.
+
+After installing the pack and its dependencies, run an example from the
+repository root in a fresh process.
+
+```sh
+Rscript --vanilla inst/examples/groups.R
+```
+
+The [operation index](inst/scworkbench/examples.tsv) links every operation
+to its installed example. With this pack active, use
+`wb$guide("scwbstatistics::de_wilcox")` in scwbClient to see the call template,
+argument guidance and installed script path.
