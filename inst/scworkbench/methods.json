@@ -1,0 +1,38 @@
+{
+  "scwbstatistics::de_wilcox": {
+    "algorithm": "stats::wilcox.test per feature, two-sided rank sum with exact = FALSE and default continuity correction. A test error gives P = 1.",
+    "definition": "avg_log1p_fc = ln(1 + mean(A)) - ln(1 + mean(B)) on supplied values. Detection is the fraction above zero. Adjust P values with stats::p.adjust (BH by default) over rows passing min_pct in either group.",
+    "computation": "Read the requested matrix subset and test one feature at a time on CPU.",
+    "reproducibility": "No random sampling. Record R version, cell groups, input scale, feature selection, min_pct and adjustment method.",
+    "compatibility": "This effect differs from Seurat LogNormalize log2 fold change. Bonferroni uses the filtered feature count, which can differ from the full transcriptome size.",
+    "references": "R stats documentation for wilcox.test and p.adjust.",
+    "capabilities": {
+      "test": "wilcoxon",
+      "alternative": "two_sided",
+      "fold_change": "log1p_mean_difference",
+      "adjustment_scope": "filtered_features"
+    },
+    "purpose": "Test differential expression between two groups of cells.",
+    "assumptions": "Use disjoint groups of at least two cells each on the same nonnegative expression scale. A is the group of interest, B the reference.",
+    "outputs": "de_table has one row per retained feature with means, detection fractions, signed effect and raw and adjusted P values. Sorted by adjusted P then decreasing effect.",
+    "limitations": "Cell-level contrasts do not account for sample replication. The detection filter can change multiplicity correction."
+  },
+  "scwbstatistics::markers_topn": {
+    "algorithm": "stats::wilcox.test per feature, two-sided rank sum with exact = FALSE and default continuity correction. A test error gives P = 1.",
+    "definition": "avg_log1p_fc = ln(1 + mean(A)) - ln(1 + mean(B)) on supplied values. Detection is the fraction above zero. Adjust P values with stats::p.adjust (BH by default) over rows passing min_pct in either group.",
+    "computation": "Read the requested matrix subset and test one feature at a time on CPU.",
+    "reproducibility": "No random sampling. Record R version, cell groups, input scale, feature selection, min_pct and adjustment method.",
+    "compatibility": "This effect differs from Seurat LogNormalize log2 fold change. Bonferroni uses the filtered feature count, which can differ from the full transcriptome size.",
+    "references": "R stats documentation for wilcox.test and p.adjust.",
+    "capabilities": {
+      "test": "wilcoxon",
+      "alternative": "two_sided",
+      "fold_change": "log1p_mean_difference",
+      "adjustment_scope": "filtered_features"
+    },
+    "purpose": "Rank positive markers by differential expression between each cluster and the remaining labelled cells.",
+    "assumptions": "Use nonnegative expression and at least ten labelled cells spanning two or more clusters. Exclude missing labels. Both sides of a comparison require at least two cells.",
+    "outputs": "markers reports up to top_n positive effects per cluster by adjusted P then decreasing effect. Adjustment is within cluster before applying the positive effect filter.",
+    "limitations": "Clusters with too few cells or no retained positive effects can be absent. Cell-level comparisons are descriptive and rankings are truncated."
+  }
+}
