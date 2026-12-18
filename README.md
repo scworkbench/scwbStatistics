@@ -9,7 +9,7 @@ wb_operation_pack_load("scwbStatistics")
 wb_list_ops()
 ```
 
-It contributes thirteen operations: `membership_contrast_summary`, `de_wilcox`, `markers_topn`,
+It contributes sixteen operations, including `grouped_detection_summary`, `de_wilcox_seurat`, `markers_wilcox_seurat`, `membership_contrast_summary`, `de_wilcox`, `markers_topn`,
 `cell_vector_assoc`, `cell_vector_association`, `cell_vector_compare`,
 `feature_trend_spearman`, `keyed_group_contrast`, `keyed_numeric_compare`,
 `matrix_group_reduce`, `table_group_reduce`, `keyed_project`, and
@@ -180,3 +180,35 @@ The [operation index](inst/scworkbench/examples.tsv) links every operation
 to its installed example. With this pack active, use
 `wb$guide("scwbstatistics::de_wilcox")` in scwbClient to see the call template,
 argument guidance and installed script path.
+
+## Choose the Wilcoxon convention
+
+For Seurat 5.5.1 LogNormalize effects, pass the full natural log1p normalized
+RNA matrix. Here `wb` is a client opened with scwbStatistics, `rna` is a
+normalized matrix reference and `labels` is a categorical cell vector reference.
+
+```r
+wb$search(test = "wilcoxon", fold_change = "seurat_lognormalize")
+wb$method("markers_wilcox_seurat")
+out <- wb$ops$scwbstatistics$markers_wilcox_seurat(
+  matrix = rna, clusters = labels, min_pct = 0.25,
+  min_log2fc = log2(1.5), only_positive = TRUE)
+markers <- wb$data(out$markers)
+saved <- wb$keep(markers = out$markers)
+```
+
+For two groups use `de_wilcox_seurat` with `group_a` and `group_b`. See
+`help("wilcox_seurat", package = "scwbStatistics")` for assumptions and
+the complete formula. Detection uses exact fractions, and Bonferroni counts
+every input gene even after filtering. The p-values follow asymptotic
+`wilcox.test` with continuity correction. The older `de_wilcox` and
+`markers_topn` retain their original log1p mean differences and adjustment
+over filtered genes. The Seurat convention changes the effect and filter.
+
+To check a full cluster marker result independently, save the table returned
+by `wb$data(out$markers)` with `saveRDS`. Use the example settings above,
+RNA counts normalized to 10,000 per cell, and a TSV with `cell_id` and
+`cluster` in original cell order. Run
+`Rscript tools/validate_seurat_markers.R source.rds assignments.tsv markers.rds`
+with Seurat 5.5.1, SeuratObject and Matrix available. The script compares
+the complete eligibility mask and all retained effects, then samples P values.

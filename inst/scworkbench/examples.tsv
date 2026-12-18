@@ -13,3 +13,5 @@ scwbstatistics::keyed_project	reductions.R	-
 scwbstatistics::keyed_identifier_map	groups.R	-
 scwbstatistics::membership_contrast_summary	membership.R	reference_matrix,query_matrix
 scwbstatistics::grouped_detection_summary	groups.R	-
+scwbstatistics::de_wilcox_seurat	seurat.R	group_a,group_b
+scwbstatistics::markers_wilcox_seurat	seurat.R	-

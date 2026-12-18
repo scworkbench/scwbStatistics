@@ -34,5 +34,245 @@
     "assumptions": "Use nonnegative expression and at least ten labelled cells spanning two or more clusters. Exclude missing labels. Both sides of a comparison require at least two cells.",
     "outputs": "markers reports up to top_n positive effects per cluster by adjusted P then decreasing effect. Adjustment is within cluster before applying the positive effect filter.",
     "limitations": "Clusters with too few cells or no retained positive effects can be absent. Cell-level comparisons are descriptive and rankings are truncated."
+  },
+  "scwbstatistics::de_wilcox_seurat": {
+    "purpose": "Compare expression in group A against group B.",
+    "assumptions": "Natural log1p of normalized counts, all RNA genes and at least two cells per group. Use two disjoint cell groups.",
+    "algorithm": "Two-sided asymptotic Wilcoxon rank sum with average ranks, tie-adjusted variance, 0.5 continuity correction and P = 1 for constant rows.",
+    "definition": "For each group compute log2((sum(expm1(x)) + 1) / n). Subtract the reference value from the focal value. Filter on unrounded detection above zero in either group and on absolute log2 effect, both inclusive. only_positive additionally requires a strictly positive effect. Adjust P with min(1, P times the total number of input genes) within each contrast.",
+    "outputs": "de_table compares A to B. feature_id, avg_log2FC, pct_a and pct_b (fractions), p_val and p_val_adj. Empty contrasts produce no rows. No significance filter.",
+    "computation": "CPU feature blocks with chunk_size genes across all selected cells. Rank each gene once and account for tied zero values together.",
+    "reproducibility": "Deterministic for fixed matrix, cell assignments and thresholds. Record normalization and software versions.",
+    "compatibility": "Seurat 5.5.1 LogNormalize fold-change convention with pseudocount 1 added before division. Filtering uses exact detection fractions, not Seurat display rounding. The P-value algorithm follows stats::wilcox.test with exact = FALSE and can differ from other backends.",
+    "limitations": "Cell-level tests are descriptive. Counts, scaled data and other nonnegative inputs can give misleading effects. The full adjustment universe depends on providing the full RNA matrix.",
+    "references": "Seurat FoldChange.Assay (LogNormalize), R stats::wilcox.test and stats::p.adjust.",
+    "capabilities": {
+      "test": "wilcoxon",
+      "alternative": "two_sided",
+      "fold_change": "seurat_lognormalize",
+      "adjustment": "bonferroni",
+      "adjustment_scope": "all_features",
+      "contrast": "two_group"
+    },
+    "validation": [
+      {
+        "reference": "R stats::wilcox.test(exact = FALSE) and the Seurat 5.5.1 LogNormalize pseudocount formula",
+        "scope": "Sparse 12-cell fixture with unequal groups, ties, constant and absent features, inclusive detection, empty output, positive cluster markers and all-gene adjustment.",
+        "check": "test_seurat_wilcox_effect_ranks_adjustment",
+        "result": "Two-group results agree with the formula and R test. Cluster A reproduces the same qualifying positive comparison.",
+        "tolerance": "Absolute error below 1e-10 for log2 effects and 1e-12 for P values.",
+        "limitations": "This check does not claim agreement with optional accelerated Seurat Wilcoxon backends."
+      }
+    ]
+  },
+  "scwbstatistics::markers_wilcox_seurat": {
+    "purpose": "Find markers for every cluster against its complement.",
+    "assumptions": "Natural log1p of normalized counts, all RNA genes and at least two cells per group. Every selected cell must have a nonempty label.",
+    "algorithm": "Two-sided asymptotic Wilcoxon rank sum with average ranks, tie-adjusted variance, 0.5 continuity correction and P = 1 for constant rows.",
+    "definition": "For each group compute log2((sum(expm1(x)) + 1) / n). Subtract the reference value from the focal value. Filter on unrounded detection above zero in either group and on absolute log2 effect, both inclusive. only_positive additionally requires a strictly positive effect. Adjust P with min(1, P times the total number of input genes) within each contrast.",
+    "outputs": "markers adds cluster to each gene row. feature_id, avg_log2FC, pct_a and pct_b (fractions), p_val and p_val_adj. Empty contrasts produce no rows. No significance filter.",
+    "computation": "CPU feature blocks with chunk_size genes across all selected cells. Rank each gene once and account for tied zero values together.",
+    "reproducibility": "Deterministic for fixed matrix, cell assignments and thresholds. Record normalization and software versions.",
+    "compatibility": "Seurat 5.5.1 LogNormalize fold-change convention with pseudocount 1 added before division. Filtering uses exact detection fractions, not Seurat display rounding. The P-value algorithm follows stats::wilcox.test with exact = FALSE and can differ from other backends.",
+    "limitations": "Cell-level tests are descriptive. Counts, scaled data and other nonnegative inputs can give misleading effects. The full adjustment universe depends on providing the full RNA matrix.",
+    "references": "Seurat FoldChange.Assay (LogNormalize), R stats::wilcox.test and stats::p.adjust.",
+    "capabilities": {
+      "test": "wilcoxon",
+      "alternative": "two_sided",
+      "fold_change": "seurat_lognormalize",
+      "adjustment": "bonferroni",
+      "adjustment_scope": "all_features",
+      "contrast": "cluster_vs_rest"
+    },
+    "validation": [
+      {
+        "reference": "R stats::wilcox.test(exact = FALSE) and the Seurat 5.5.1 LogNormalize pseudocount formula",
+        "scope": "Sparse 12-cell fixture with unequal groups, ties, constant and absent features, inclusive detection, empty output, positive cluster markers and all-gene adjustment.",
+        "check": "test_seurat_wilcox_effect_ranks_adjustment",
+        "result": "Two-group results agree with the formula and R test. Cluster A reproduces the same qualifying positive comparison.",
+        "tolerance": "Absolute error below 1e-10 for log2 effects and 1e-12 for P values.",
+        "limitations": "This check does not claim agreement with optional accelerated Seurat Wilcoxon backends."
+      }
+    ]
+  },
+  "scwbstatistics::cell_vector_assoc": {
+    "purpose": "Assess a continuous measure across categorical groups.",
+    "assumptions": "Align cell IDs and supply meaningful group labels. At least two groups must survive size filtering.",
+    "algorithm": "Complete finite cases with nonblank labels, then Kruskal-Wallis and one-way ANOVA.",
+    "definition": "Eta squared is between-group sum of squares divided by total sum of squares.",
+    "outputs": "assoc_summary contains both P values and eta squared. group_stats records group size, mean, median and standard deviation.",
+    "computation": "CPU grouping and linear model on shared cells.",
+    "reproducibility": "No random sampling. Fix group filtering and cell selection.",
+    "compatibility": "Use cell_vector_association to dispatch other input types.",
+    "limitations": "ANOVA assumes independent observations with appropriate residual variance. Cells can share donors.",
+    "references": "R stats::kruskal.test, lm and anova.",
+    "capabilities": {
+      "test": "kruskal_anova"
+    }
+  },
+  "scwbstatistics::cell_vector_association": {
+    "purpose": "Choose an association test from two vector types.",
+    "assumptions": "Use categorical or continuous variables measured in the same cells.",
+    "algorithm": "Categorical pairs use Fisher exact or chi-square. Auto uses Fisher if expected counts fall below five. Mixed pairs use Kruskal-Wallis and ANOVA. Continuous pairs use Pearson and Spearman.",
+    "definition": "Use complete observations. Report Cramer V, eta squared or Pearson r according to the test family.",
+    "outputs": "summary reports effect and test statistics. detail depends on the selected comparison.",
+    "computation": "CPU. Fisher exact can be expensive for large contingency tables.",
+    "reproducibility": "Record both types, method and minimum group size. No random resampling.",
+    "compatibility": "For a fixed continuous by group comparison also see cell_vector_assoc.",
+    "limitations": "Effects from distinct test families have different meanings. Shared donors can violate independence.",
+    "references": "R stats::chisq.test, fisher.test, kruskal.test and cor.test.",
+    "capabilities": {
+      "test": "typed_association"
+    }
+  },
+  "scwbstatistics::cell_vector_compare": {
+    "purpose": "Compare two numeric scores on shared cells.",
+    "assumptions": "At least three matched finite pairs. Use comparable units for raw differences.",
+    "algorithm": "Compute raw or ranked pairs followed by Pearson, Spearman and Kendall correlations and error summaries.",
+    "definition": "Delta equals A minus B in comparison space. RMSE is the square root of mean squared delta.",
+    "outputs": "comparison records each pair and difference. summary reports correlations and error measures.",
+    "computation": "CPU pair alignment and ranking. Kendall can scale quadratically.",
+    "reproducibility": "Record rank mode and ties method. Keep input order fixed for order-sensitive ties.",
+    "compatibility": "Rank differences describe ordering. Use raw space for absolute calibration.",
+    "limitations": "Constant scores produce undefined correlations. Missing or nonfinite pairs are omitted.",
+    "references": "R base::rank and stats::cor.",
+    "capabilities": {
+      "comparison": "cell_scores"
+    }
+  },
+  "scwbstatistics::feature_trend_spearman": {
+    "purpose": "Screen feature trends along a continuous covariate.",
+    "assumptions": "Use at least ten finite cells with nonconstant covariate. Interpret pseudotime orientation explicitly.",
+    "algorithm": "Feature-wise Spearman correlation with two-sided t approximation and global P adjustment after filtering.",
+    "definition": "t = rho times sqrt((n - 2) / (1 - rho squared)). Perfect correlations receive P = 0. The reported linear slope uses original units.",
+    "outputs": "trend_table includes signed rho, direction, slope, P values and usable cell counts.",
+    "computation": "CPU feature partitions bound dense reads.",
+    "reproducibility": "Record feature list, filters, adjustment method and covariate orientation.",
+    "compatibility": "Uses R rank correlation with an approximate P value.",
+    "limitations": "Nonfinite pairs are removed. A monotone trend cannot identify a causal change point.",
+    "references": "R stats::cor, pt, lm and p.adjust.",
+    "capabilities": {
+      "test": "spearman"
+    }
+  },
+  "scwbstatistics::keyed_group_contrast": {
+    "purpose": "Compare directed pairs of group summaries.",
+    "assumptions": "Provide unique summary keys and explicit target and reference keys with compatible units.",
+    "algorithm": "Look up both endpoints of each requested pair and subtract corresponding numeric summaries.",
+    "definition": "Difference equals target minus reference on the declared measurement scale.",
+    "outputs": "contrasts preserves paired values and differences for each requested pair and value.",
+    "computation": "CPU typed column matching for each pair.",
+    "reproducibility": "Retain the ordered pair table, keys, value and unit columns.",
+    "compatibility": "Accepts non-cell summary tables. No distributional model is fitted.",
+    "limitations": "Group summaries do not encode replicate uncertainty.",
+    "references": "scwbStatistics keyed_group_contrast reference.",
+    "capabilities": {
+      "comparison": "directed_difference"
+    }
+  },
+  "scwbstatistics::keyed_numeric_compare": {
+    "purpose": "Measure agreement between paired numeric observations.",
+    "assumptions": "Match unique composite keys on both sides. Use compatible units and finite values.",
+    "algorithm": "Compare raw values or average-tie ranks per group and value pair.",
+    "definition": "Delta equals A minus B. MSE averages squared deltas. Cosine divides the dot product by both vector norms.",
+    "outputs": "comparison retains paired errors. summary reports errors, shape and raw sign agreement.",
+    "computation": "In-memory CPU matching and optional ranking.",
+    "reproducibility": "Choose compare_space explicitly. Preserve grouping and keys.",
+    "compatibility": "Use raw for magnitude and rank for relative order.",
+    "limitations": "Undefined correlation and zero norms return missing values with status. No replicate inference.",
+    "references": "scwbStatistics keyed_numeric_compare reference.",
+    "capabilities": {
+      "comparison": "paired_numeric"
+    }
+  },
+  "scwbstatistics::matrix_group_reduce": {
+    "purpose": "Summarize each gene or feature across cell groups.",
+    "assumptions": "One categorical metadata field with text or integer storage aligned to selected cells.",
+    "algorithm": "Partition features and average the selected values separately by group.",
+    "definition": "Unweighted arithmetic mean over finite group entries including measured zeros.",
+    "outputs": "summaries reports feature and group means, group sizes and finite denominators.",
+    "computation": "CPU bounded feature partitions.",
+    "reproducibility": "Record grouping, cell selection and missing-data policies.",
+    "compatibility": "Preserves input scale, so averaging log values gives a log-scale mean.",
+    "limitations": "Use explicit drop or omit policies for missing labels and nonfinite values. No replicate adjustment.",
+    "references": "scwbStatistics matrix_group_reduce reference.",
+    "capabilities": {
+      "reduction": "arithmetic_mean"
+    }
+  },
+  "scwbstatistics::table_group_reduce": {
+    "purpose": "Reduce numeric observation rows by explicit keys.",
+    "assumptions": "Use grouping columns and numeric value columns from a non-cell table.",
+    "algorithm": "Group observations by matching key tuples, then reduce each value column.",
+    "definition": "Arithmetic mean of valid rows, with every observation weighted equally.",
+    "outputs": "summaries includes group counts, valid and dropped counts and score_mean.",
+    "computation": "CPU grouping of the input table in memory.",
+    "reproducibility": "Preserve key and value order and nonfinite policy.",
+    "compatibility": "No additional transformation or size weighting.",
+    "limitations": "An empty valid denominator gives an undefined mean. Repeated observations contribute repeatedly.",
+    "references": "scwbStatistics table_group_reduce reference.",
+    "capabilities": {
+      "reduction": "arithmetic_mean"
+    }
+  },
+  "scwbstatistics::keyed_project": {
+    "purpose": "Attach named source fields to a target map.",
+    "assumptions": "Unique complete source keys with matching types in both tables. Map keys may repeat.",
+    "algorithm": "Perform an exact typed lookup for each map row.",
+    "definition": "Copy the matched source fields under distinct output names in map order.",
+    "outputs": "projected contains the original map and appended values.",
+    "computation": "CPU lookup on key columns in memory.",
+    "reproducibility": "Record source and map key order and unmatched policy.",
+    "compatibility": "Use keyed_identifier_map when multiple crosswalk hits are meaningful.",
+    "limitations": "Duplicate source keys are rejected. No implicit key conversion.",
+    "references": "scwbStatistics keyed_project reference.",
+    "capabilities": {
+      "mapping": "unique_lookup"
+    }
+  },
+  "scwbstatistics::keyed_identifier_map": {
+    "purpose": "Translate identifiers through an explicit crosswalk.",
+    "assumptions": "Declare source and target namespaces and UTF-8 character identifier columns.",
+    "algorithm": "Enumerate supplied mappings and report ambiguous, missing and invalid records.",
+    "definition": "Every matching valid crosswalk row contributes a correspondence. No inferred identity match.",
+    "outputs": "matches lists correspondences. mapping_audit and summary record mapping quality and cardinalities.",
+    "computation": "CPU expansion may produce many rows per record.",
+    "reproducibility": "Retain the exact crosswalk, its version and both namespaces.",
+    "compatibility": "Unlike keyed_project this supports ambiguous mappings.",
+    "limitations": "Biological equivalence requires independent validation of the crosswalk.",
+    "references": "scwbStatistics keyed_identifier_map reference.",
+    "capabilities": {
+      "mapping": "identifier_crosswalk"
+    }
+  },
+  "scwbstatistics::membership_contrast_summary": {
+    "purpose": "Summarize how local signals differ from a baseline within cohorts.",
+    "assumptions": "Supply explicit query and reference memberships, cohort design and comparable signal units.",
+    "algorithm": "Compute local means and medians and paired contrasts, then summarize across valid queries.",
+    "definition": "Unweighted members within each query and equal query weights within cohorts. Quartiles use type 7 interpolation.",
+    "outputs": "summaries gives signal-by-cohort statistics, direction and threshold fractions and denominators.",
+    "computation": "Feature-tiled matrix reads with a native CPU helper using up to two workers.",
+    "reproducibility": "Record baseline, units, thresholds and all missing or empty policies.",
+    "compatibility": "Sparse zeros count as observations. An absent score-family tuple is missing.",
+    "limitations": "Unequal neighborhood degrees do not change query weights. Query-level estimates are not returned.",
+    "references": "scwbStatistics membership_contrast_summary reference and R stats::quantile type 7.",
+    "capabilities": {
+      "reduction": "membership_contrast"
+    }
+  },
+  "scwbstatistics::grouped_detection_summary": {
+    "purpose": "Measure detection and co-detection in selected cell populations.",
+    "assumptions": "Choose features and aligned categorical group metadata, optionally stratified.",
+    "algorithm": "Count threshold exceedances and explicit feature pair combinations within groups.",
+    "definition": "Detection requires a value strictly above detection_threshold. Pair marginals use a common valid denominator.",
+    "outputs": "summaries contains counts and fractions by group, stratum and individual feature or requested pair.",
+    "computation": "CPU cell chunks with bounded value buffers and at most 256 features.",
+    "reproducibility": "Preserve threshold, requested pairs and missing-value policies.",
+    "compatibility": "Sparse zeros are measured. Standalone and paired marginals can have different denominators.",
+    "limitations": "No unrequested pairs are generated. Detection depends on depth and measurement scale.",
+    "references": "scwbStatistics grouped_detection_summary reference.",
+    "capabilities": {
+      "reduction": "detection"
+    }
   }
 }

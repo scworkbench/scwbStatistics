@@ -13,6 +13,8 @@ register_operation_pack <- function() {
       `scwbstatistics::membership_contrast_summary` = .run_membership_contrast_summary,
       `scwbstatistics::de_wilcox` = .run_de_wilcox,
       `scwbstatistics::markers_topn` = .run_markers_topn,
+      `scwbstatistics::de_wilcox_seurat` = .run_de_wilcox_seurat,
+      `scwbstatistics::markers_wilcox_seurat` = .run_markers_wilcox_seurat,
       `scwbstatistics::cell_vector_assoc` = .run_cell_vector_assoc,
       `scwbstatistics::cell_vector_association` = .run_cell_vector_association,
       `scwbstatistics::cell_vector_compare` = .run_cell_vector_compare,

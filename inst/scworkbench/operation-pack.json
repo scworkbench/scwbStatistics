@@ -2584,6 +2584,319 @@
           "missing_value_policy": "preserve_null_v1"
         }
       ]
+    },
+    {
+      "name": "de_wilcox_seurat",
+      "qualified_name": "scwbstatistics::de_wilcox_seurat",
+      "title": "Two-group differential expression with Seurat LogNormalize effects",
+      "description": "Two-sided Wilcoxon rank sum with Seurat LogNormalize log2 fold changes and Bonferroni over every input gene. Compare group A to group B.",
+      "public_interface": {
+        "intent": [
+          "de",
+          "markers",
+          "comparison",
+          "wilcoxon",
+          "seurat"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "All RNA genes on the natural log1p scale after library-size normalization. Raw counts, scaled values and subsets of genes change the result."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group_a",
+            "type": "cell_ids_or_set",
+            "help": "First comparison group as cell IDs or set:<name>. Supply at least two cells disjoint from group_b."
+          },
+          {
+            "name": "group_b",
+            "type": "cell_ids_or_set",
+            "help": "Reference group as cell IDs or set:<name>. Supply at least two cells disjoint from group_a."
+          },
+          {
+            "name": "min_pct",
+            "type": "dbl",
+            "help": "Minimum unrounded fraction of values above zero in either group. Equality passes."
+          },
+          {
+            "name": "min_log2fc",
+            "type": "dbl",
+            "help": "Minimum absolute log2 effect, inclusive. Use log2(1.5) for a 1.5-fold threshold."
+          },
+          {
+            "name": "only_positive",
+            "type": "bool",
+            "help": "Keep only strictly positive effects meeting the threshold in the focal group."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Maximum genes per matrix read. Lower this to bound memory when many cells are selected."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "de_table",
+            "description": "Qualifying gene rows, avg_log2FC, exact detection fractions pct_a and pct_b, two-sided p_val and all-gene Bonferroni p_val_adj. No significance filter."
+          }
+        ]
+      },
+      "runner": ".run_de_wilcox_seurat",
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "participation": "selected",
+          "read_mode": "ordered_features",
+          "block_size_parameter": "chunk_size",
+          "reader_name": "expression_chunks"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "group_a": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "default": null,
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "group_b": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "default": null,
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "min_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.25
+          },
+          "min_log2fc": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          },
+          "only_positive": {
+            "type": "boolean",
+            "default": false
+          },
+          "chunk_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024,
+            "default": 128
+          }
+        },
+        "additionalProperties": false
+      },
+      "parameter_bindings": [
+        {
+          "parameter": "group_a",
+          "policy": "cell_ids_or_set_v1",
+          "input": "matrix"
+        },
+        {
+          "parameter": "group_b",
+          "policy": "cell_ids_or_set_v1",
+          "input": "matrix"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "de_table",
+          "kind": "feature_table",
+          "table_type": "de_wilcox_seurat",
+          "feature_associations": {
+            "policy": "supplied",
+            "registry_source": "matrix"
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        },
+        {
+          "requirement_id": "stats_runtime",
+          "kind": "r_package",
+          "name": "stats",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=4.1.0"
+          },
+          "disposition": "required",
+          "import_probe": "wilcox.test"
+        }
+      ],
+      "promotion_closure": {
+        "de_table": [
+          "de_table"
+        ]
+      }
+    },
+    {
+      "name": "markers_wilcox_seurat",
+      "qualified_name": "scwbstatistics::markers_wilcox_seurat",
+      "title": "Cluster markers with Seurat LogNormalize effects",
+      "description": "Two-sided Wilcoxon rank sum with Seurat LogNormalize log2 fold changes and Bonferroni over every input gene. Compare each cluster to all other selected cells.",
+      "public_interface": {
+        "intent": [
+          "markers",
+          "cluster",
+          "wilcoxon",
+          "seurat"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Matrix",
+            "help": "All RNA genes on the natural log1p scale after library-size normalization. Raw counts, scaled values and subsets of genes change the result."
+          },
+          {
+            "name": "clusters",
+            "label": "Clusters",
+            "help": "Categorical cell labels aligned to the analysis population. Each distinct label defines a cluster."
+          }
+        ],
+        "parameters": [
+          {
+            "name": "min_pct",
+            "type": "dbl",
+            "help": "Minimum unrounded fraction of values above zero in either group. Equality passes."
+          },
+          {
+            "name": "min_log2fc",
+            "type": "dbl",
+            "help": "Minimum absolute log2 effect, inclusive. Use log2(1.5) for a 1.5-fold threshold."
+          },
+          {
+            "name": "only_positive",
+            "type": "bool",
+            "help": "Keep only strictly positive effects meeting the threshold in the focal group."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Maximum genes per matrix read. Lower this to bound memory when many cells are selected."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "markers",
+            "description": "Qualifying gene and cluster rows, avg_log2FC, exact detection fractions pct_a and pct_b, two-sided p_val and all-gene Bonferroni p_val_adj. No significance filter."
+          }
+        ]
+      },
+      "runner": ".run_markers_wilcox_seurat",
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "participation": "selected",
+          "read_mode": "ordered_features",
+          "block_size_parameter": "chunk_size",
+          "reader_name": "expression_chunks"
+        },
+        {
+          "name": "clusters",
+          "kind": "cell_vector",
+          "participation": "selected"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "properties": {
+          "min_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.25
+          },
+          "min_log2fc": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          },
+          "only_positive": {
+            "type": "boolean",
+            "default": true
+          },
+          "chunk_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1024,
+            "default": 128
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputs": [
+        {
+          "name": "markers",
+          "kind": "feature_table",
+          "table_type": "markers_wilcox_seurat",
+          "feature_associations": {
+            "policy": "supplied",
+            "registry_source": "matrix"
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.0,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_feature_table"
+        },
+        {
+          "requirement_id": "stats_runtime",
+          "kind": "r_package",
+          "name": "stats",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=4.1.0"
+          },
+          "disposition": "required",
+          "import_probe": "wilcox.test"
+        }
+      ],
+      "promotion_closure": {
+        "markers": [
+          "markers"
+        ]
+      }
     }
   ]
 }
