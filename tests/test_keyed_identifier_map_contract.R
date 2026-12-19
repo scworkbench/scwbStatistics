@@ -10,6 +10,12 @@ test_keyed_identifier_map_science <- function() {
   f <- idmap_fixture()
   map <- getFromNamespace(".identifier_map", "scwbStatistics")
   x <- map(f$records, f$mapping, f$params)
+  no_budget <- f$params
+  no_budget$memory_bytes <- NULL
+  stopifnot(identical(x, map(f$records, f$mapping, no_budget)))
+  manifest <- jsonlite::read_json(system.file("scworkbench", "operation-pack.json", package="scwbStatistics"))
+  op <- Filter(function(o) o$name == "keyed_identifier_map", manifest$operations)[[1]]
+  stopifnot(!"default" %in% names(op$params_schema$properties$memory_bytes))
   stopifnot(identical(x$matches$source_id,c("b","a","a","a","x",NA,"c","a","a","a")),
     identical(x$matches$target_id,c("B","A","A2","A",NA,NA,"B","A","A2","A")),
     identical(x$matches$mapping_row,c(2L,1L,3L,4L,NA_integer_,NA_integer_,5L,1L,3L,4L)),
@@ -40,6 +46,11 @@ test_keyed_identifier_map_science <- function() {
   bad <- f$params;bad$target_key <- "from";fail(params=bad,pattern="keys must differ")
   bad <- f$params;bad$max_output_rows <- 9L;fail(params=bad,pattern="max_output_rows")
   bad <- f$params;bad$memory_bytes <- 1;fail(params=bad,pattern="memory_bytes")
+  bad$memory_bytes <- as.numeric(object.size(f$records)) + as.numeric(object.size(f$mapping)) +
+    (nrow(f$records) + nrow(f$mapping)) * 256
+  fail(params=bad, pattern="expanded mapping estimate")
+  no_budget$max_output_rows <- 1L
+  fail(params=no_budget, pattern="max_output_rows")
   bad <- f$params;bad$source_namespace <- " ";fail(params=bad,pattern="nonblank")
   fail(records=data.frame(node_id=1:2),pattern="character")
   fail(mapping=data.frame(from=factor("a"),to="A"),pattern="character")

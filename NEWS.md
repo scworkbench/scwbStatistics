@@ -1,3 +1,9 @@
+# scwbStatistics development version
+
+- In `keyed_identifier_map`, set `memory_bytes` to enforce an estimated
+  working-memory limit. Omitting it removes the former 512 MiB ceiling.
+  The independent `max_output_rows` check still applies.
+
 # scwbStatistics 0.1.9
 
 - Preserve membership contrast semantics with bounded compiled local and cohort reductions, eliminating neighborhood reshaping and repeated summary scans. Request feature-tiled core reads.

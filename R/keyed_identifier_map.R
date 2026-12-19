@@ -20,10 +20,13 @@
   from <- .idmap_column(mapping, params$source_key, "mapping source")
   to <- .idmap_column(mapping, params$target_key, "mapping target")
   .idmap_require(params$source_key != params$target_key, "mapping source and target keys must differ.")
-  estimate <- as.numeric(object.size(records)) + as.numeric(object.size(mapping)) +
-    (length(input) + length(from)) * 256
-  .idmap_require(is.finite(estimate) && estimate <= params$memory_bytes,
-    "materialization estimate exceeds memory_bytes.")
+  budget <- params$memory_bytes
+  if (!is.null(budget)) {
+    estimate <- as.numeric(object.size(records)) + as.numeric(object.size(mapping)) +
+      (length(input) + length(from)) * 256
+    .idmap_require(is.finite(estimate) && estimate <= budget,
+      "materialization estimate exceeds memory_bytes.")
+  }
   missing_from <- .idmap_missing(from)
   missing_to <- .idmap_missing(to)
   valid <- !missing_from & !missing_to
@@ -55,8 +58,10 @@
   match_count[is.na(match_count) | .idmap_missing(input)] <- 0L
   output_rows <- sum(pmax(1, as.double(match_count)))
   .idmap_require(output_rows <= params$max_output_rows, "expanded mapping exceeds max_output_rows.")
-  .idmap_require(estimate + output_rows * 512 <= params$memory_bytes,
-    "expanded mapping estimate exceeds memory_bytes.")
+  if (!is.null(budget)) {
+    .idmap_require(estimate + output_rows * 512 <= budget,
+      "expanded mapping estimate exceeds memory_bytes.")
+  }
   left <- data.frame(source_id=input, record_row=seq_along(input))
   # Invalid mapping keys never participate in the join, including missing keys.
   joined <- merge(left, pairs, by="source_id", all.x=TRUE, sort=FALSE)

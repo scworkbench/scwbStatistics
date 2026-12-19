@@ -1870,8 +1870,7 @@
           "memory_bytes": {
             "type": "integer",
             "minimum": 1048576,
-            "maximum": 2147483647,
-            "default": 536870912
+            "maximum": 2147483647
           },
           "max_output_rows": {
             "type": "integer",
@@ -1953,7 +1952,7 @@
           {
             "name": "memory_bytes",
             "type": "int",
-            "help": "Working memory limit in bytes. Reduce input size if the estimated allocation exceeds it."
+            "help": "Optional ceiling in bytes on the estimated working memory. Omit for no pack ceiling. Actual memory use can differ."
           },
           {
             "name": "max_output_rows",

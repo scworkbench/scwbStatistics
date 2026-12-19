@@ -35,9 +35,10 @@ also appear in the correspondence and audit rows. Promotion retains all three
 outputs together.
 
 Inputs are read once through core-issued typed table readers, which materialize
-the authenticated tables. The pack checks a conservative working-memory estimate
-after materialization and checks expansion before allocating the join.
-\code{memory_bytes} defaults to 512 MiB and \code{max_output_rows} to one million.
+the authenticated tables. Supply \code{memory_bytes} to check estimated working memory
+after materialization and before expanding the join. The pack imposes no
+memory ceiling by default. The separate \code{max_output_rows} limit
+defaults to one million.
 The operation changes no graph payload or identity. Reconstruction and any score
 aggregation require separate explicit operations.
 }

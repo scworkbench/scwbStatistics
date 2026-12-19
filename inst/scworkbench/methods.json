@@ -236,7 +236,7 @@
     "algorithm": "Enumerate supplied mappings and report ambiguous, missing and invalid records.",
     "definition": "Every matching valid crosswalk row contributes a correspondence. No inferred identity match.",
     "outputs": "matches lists correspondences. mapping_audit and summary record mapping quality and cardinalities.",
-    "computation": "CPU expansion may produce many rows per record.",
+    "computation": "CPU expansion may produce many rows per record. The output row limit applies independently of the optional memory_bytes estimate check.",
     "reproducibility": "Retain the exact crosswalk, its version and both namespaces.",
     "compatibility": "Unlike keyed_project this supports ambiguous mappings.",
     "limitations": "Biological equivalence requires independent validation of the crosswalk.",
