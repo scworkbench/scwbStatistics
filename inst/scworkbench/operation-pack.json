@@ -2678,6 +2678,7 @@
         {
           "name": "matrix",
           "kind": "matrix",
+          "matrix_contract": {"measurement": "log1p_relative_counts", "feature_types": ["gene"]},
           "participation": "selected",
           "read_mode": "ordered_features",
           "block_size_parameter": "chunk_size",
@@ -2848,6 +2849,7 @@
         {
           "name": "matrix",
           "kind": "matrix",
+          "matrix_contract": {"measurement": "log1p_relative_counts", "feature_types": ["gene"]},
           "participation": "selected",
           "read_mode": "ordered_features",
           "block_size_parameter": "chunk_size",

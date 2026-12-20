@@ -7,7 +7,7 @@ test_seurat_wilcox_effect_ranks_adjustment <- function() {
     x = c(8, 8, 7, 6, 0, 0, 0, 0, 0, 0, 0, 0),
     y = c(1, 0, 3, 5, 6, 1, 1, 1, 3, 8, 5, 5))
   colnames(values) <- f$cells
-  wb_attach_matrix(f$bundle, "expr", Matrix::Matrix(values, sparse = TRUE), feature_type = "gene")
+  wb_attach_matrix(f$bundle, "expr", Matrix::Matrix(values, sparse = TRUE), feature_type = "gene", layer = "log1p_relative_counts")
   a <- 1:4
   b <- 5:12
   run <- function(...) statistics_execute(f, "de_wilcox_seurat", list(matrix = "expr"),

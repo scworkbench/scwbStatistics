@@ -212,3 +212,13 @@ RNA counts normalized to 10,000 per cell, and a TSV with `cell_id` and
 `Rscript tools/validate_seurat_markers.R source.rds assignments.tsv markers.rds`
 with Seurat 5.5.1, SeuratObject and Matrix available. The script compares
 the complete eligibility mask and all retained effects, then samples P values.
+
+## Seurat-style Wilcoxon inputs
+
+Pass the result of `scwbrna::matrix_log_normalize` on gene counts to
+`de_wilcox_seurat` or `markers_wilcox_seurat`. For equivalent imported
+data, declare `feature_type = "gene"` and
+`layer = "log1p_relative_counts"` only when the values are already natural
+log1p of library-size-normalized counts. These operations apply `expm1`
+when calculating group means. Relabelling raw counts changes the meaning
+of the reported fold change.
