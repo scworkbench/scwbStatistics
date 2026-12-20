@@ -68,6 +68,9 @@ test_grouped_detection_summary_public_selection_contract <- function() {
   pairs=list(list(key='light',feature_a='Igkv',feature_b='Igkc')),cell_chunk_size=2L,cell_set='set:subset',min_cells=1L)
  result<-wb_operation_pack_sdk_run(b,'scwbstatistics::grouped_detection_summary',params)
  if(!result$ok)stop(result$error);on.exit(wb_session_discard(result$result$session),add=TRUE)
+ rec <- result$result$run$inputs$scientific_arguments$pairs
+ stopifnot(identical(unlist(rec$selected),params$features),
+   identical(rec$definitions,params$pairs),rec$universe$count==nrow(x))
  t<-result$result$run$outputs$summaries$table;ids<-which(cells%in%c("c5","c1","c3"))
  stopifnot(.gds_oracle(t,x[,ids,drop=FALSE],group[ids],stratum[ids]),result$read_observations[[1L]]$call_count==2L,
    identical(unique(t$feature_a[1:6]),c('Iglc3','Igkc','Igkv')))

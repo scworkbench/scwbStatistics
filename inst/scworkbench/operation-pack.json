@@ -38,6 +38,10 @@
             "help": "Reference group as cell IDs or set:<name>. Supply at least two cells disjoint from group_a."
           },
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Optional feature subset."
@@ -208,6 +212,10 @@
         ],
         "parameters": [
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Optional feature subset."
@@ -777,6 +785,10 @@
         ],
         "parameters": [
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Optional feature subset."
@@ -1477,6 +1489,10 @@
         ],
         "parameters": [
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Optional ordered feature selection."
@@ -2505,6 +2521,10 @@
         ],
         "parameters": [
           {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
             "name": "features",
             "type": "string_vec",
             "help": "Feature IDs to evaluate from the selected matrix. Use the same identifier convention as its row names."
@@ -2520,6 +2540,10 @@
             "help": "Optional cell metadata column for reporting detection separately within each stratum."
           },
           {
+            "scientific": {
+              "role": "feature_pairs",
+              "scope": "matrix"
+            },
             "name": "pairs",
             "type": "list",
             "help": "Explicit pairs of selected features for joint detection contingency counts."
