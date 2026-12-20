@@ -388,12 +388,14 @@
         {
           "name": "vector_cont",
           "kind": "cell_vector",
-          "participation": "selected"
+          "participation": "selected",
+          "vector_contract": {"role": "any", "value_kinds": ["continuous"]}
         },
         {
           "name": "vector_group",
           "kind": "cell_vector",
-          "participation": "selected"
+          "participation": "selected",
+          "vector_contract": {"role": "any", "value_kinds": ["categorical"]}
         }
       ],
       "params_schema": {
@@ -513,12 +515,14 @@
         {
           "name": "a",
           "kind": "cell_vector",
-          "participation": "selected"
+          "participation": "selected",
+          "vector_contract": {"role": "any", "value_kinds": ["continuous", "categorical"]}
         },
         {
           "name": "b",
           "kind": "cell_vector",
-          "participation": "selected"
+          "participation": "selected",
+          "vector_contract": {"role": "any", "value_kinds": ["continuous", "categorical"]}
         }
       ],
       "params_schema": {
@@ -669,12 +673,14 @@
         {
           "name": "a",
           "kind": "cell_vector",
-          "participation": "selected"
+          "participation": "selected",
+          "vector_contract": {"role": "any", "value_kinds": ["continuous"]}
         },
         {
           "name": "b",
           "kind": "cell_vector",
-          "participation": "selected"
+          "participation": "selected",
+          "vector_contract": {"role": "any", "value_kinds": ["continuous"]}
         }
       ],
       "params_schema": {
