@@ -278,10 +278,10 @@
   "scwbstatistics::matrix_cell_totals": {
     "purpose": "Measure the raw count total for each selected cell.",
     "definition": "Sum all selected nonnegative integer counts per cell. Implicit zeros contribute zero.",
-    "algorithm": "Accumulate column sums in selected feature blocks.",
+    "algorithm": "Sum all selected features for each cell in column order.",
     "assumptions": "Supply count measurements with an exact integer total below 2^53 per cell.",
     "outputs": "totals is a continuous cell vector family with key total.",
-    "computation": "CPU column sums over bounded feature partitions.",
+    "computation": "Sparse column sums over blocks of cells. chunk_size controls cells per read and defaults to 1024.",
     "reproducibility": "Record matrix identity and both selections. No randomness.",
     "compatibility": "Use totals as signal for cell_vector_family_qc.",
     "limitations": "The result depends on the selected feature universe. No normalization or binarization.",

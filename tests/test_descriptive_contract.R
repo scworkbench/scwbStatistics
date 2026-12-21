@@ -15,6 +15,11 @@ test_cell_totals <- function() {
   out <- r$run$outputs$totals
   stopifnot(all(out$key=="total"), identical(out$cell_id,cells),
     identical(as.numeric(out$value),c(0,7,1,9)))
+  for (width in c(3L,8192L)) {
+    block <- statistics_execute(list(bundle=b),"matrix_cell_totals",
+      list(matrix="peak",chunk_size=width))$outputs$totals
+    stopifnot(identical(block$cell_id,cells), identical(block$value,out$value))
+  }
   if (requireNamespace("scwbGenePrograms",quietly=TRUE)) {
     wb_operation_pack_load("scwbGenePrograms")
     groups <- wb_prim_cell_vector(setNames(c("A","A","B","B"),cells),"categorical")

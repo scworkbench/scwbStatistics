@@ -3,7 +3,7 @@
   "namespace": "scwbstatistics",
   "package": {
     "name": "scwbStatistics",
-    "version": "0.1.11"
+    "version": "0.1.12"
   },
   "backend": "R",
   "entry_point": "scwbStatistics::register_operation_pack",
@@ -1435,7 +1435,7 @@
           "kind": "matrix",
           "participation": "selected",
           "feature_selection_parameter": "features",
-          "read_mode": "ordered_features",
+          "read_mode": "ordered_cells",
           "block_size_parameter": "chunk_size",
           "reader_name": "matrix_chunks",
           "matrix_contract": {
@@ -1463,9 +1463,8 @@
           },
           "chunk_size": {
             "type": "integer",
-            "default": 32,
-            "minimum": 1,
-            "maximum": 4096
+            "default": 1024,
+            "minimum": 1
           }
         }
       },
@@ -1533,7 +1532,7 @@
           {
             "name": "chunk_size",
             "type": "int",
-            "help": "Maximum features per authenticated partition."
+            "help": "Cells per read for matrix totals. All selected features are summed together."
           }
         ],
         "outputs": [
