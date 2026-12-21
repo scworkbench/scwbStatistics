@@ -60,7 +60,49 @@
         "outputs": [
           {
             "name": "de_table",
-            "description": "Feature-level DE statistics table."
+            "description": "Feature-level DE statistics table.",
+            "columns": [
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Feature ID from the input matrix."
+              },
+              {
+                "name": "pct_a",
+                "type": "double",
+                "description": "Fraction of group A cells with positive expression."
+              },
+              {
+                "name": "pct_b",
+                "type": "double",
+                "description": "Fraction of group B cells with positive expression."
+              },
+              {
+                "name": "avg_expr_a",
+                "type": "double",
+                "description": "Mean expression in group A on the input scale."
+              },
+              {
+                "name": "avg_expr_b",
+                "type": "double",
+                "description": "Mean expression in group B on the input scale."
+              },
+              {
+                "name": "avg_log1p_fc",
+                "type": "double",
+                "description": "Natural log1p of the group A mean minus log1p of the group B mean."
+              },
+              {
+                "name": "p_val",
+                "type": "double",
+                "description": "Two-sided Wilcoxon rank-sum p-value using the normal approximation."
+              },
+              {
+                "name": "p_val_adj",
+                "type": "double",
+                "description": "P-value adjusted across features passing the detection filter for this comparison."
+              }
+            ]
           }
         ]
       },
@@ -234,7 +276,54 @@
         "outputs": [
           {
             "name": "markers",
-            "description": "Cluster-marker table with per-feature statistics."
+            "description": "Cluster-marker table with per-feature statistics.",
+            "columns": [
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Feature ID from the input matrix."
+              },
+              {
+                "name": "pct_a",
+                "type": "double",
+                "description": "Fraction of focal cluster cells with positive expression."
+              },
+              {
+                "name": "pct_b",
+                "type": "double",
+                "description": "Fraction of remaining labelled cells with positive expression."
+              },
+              {
+                "name": "avg_expr_a",
+                "type": "double",
+                "description": "Mean expression in the focal cluster on the input scale."
+              },
+              {
+                "name": "avg_expr_b",
+                "type": "double",
+                "description": "Mean expression in remaining labelled cells on the input scale."
+              },
+              {
+                "name": "avg_log1p_fc",
+                "type": "double",
+                "description": "Natural log1p of the focal cluster mean minus log1p of the mean across all other labelled cells."
+              },
+              {
+                "name": "p_val",
+                "type": "double",
+                "description": "Two-sided Wilcoxon rank-sum p-value using the normal approximation."
+              },
+              {
+                "name": "p_val_adj",
+                "type": "double",
+                "description": "P-value adjusted across features passing the detection filter for this comparison."
+              },
+              {
+                "name": "cluster",
+                "type": "character",
+                "description": "Focal label compared with the remaining labelled cells."
+              }
+            ]
           }
         ]
       },
@@ -365,11 +454,70 @@
         "outputs": [
           {
             "name": "assoc_summary",
-            "description": "Omnibus association test summary (Kruskal/ANOVA)."
+            "description": "Omnibus association test summary (Kruskal/ANOVA).",
+            "columns": [
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Fixed comparison identifier value_by_group."
+              },
+              {
+                "name": "n_cells",
+                "type": "integer",
+                "description": "Cells retained after filtering missing values and undersized groups."
+              },
+              {
+                "name": "n_groups",
+                "type": "integer",
+                "description": "Distinct groups meeting the minimum size."
+              },
+              {
+                "name": "kruskal_p",
+                "type": "double",
+                "description": "Kruskal-Wallis p-value across retained groups."
+              },
+              {
+                "name": "anova_p",
+                "type": "double",
+                "description": "One-way ANOVA p-value for the group term."
+              },
+              {
+                "name": "eta2",
+                "type": "double",
+                "description": "Between-group sum of squares divided by total sum of squares."
+              }
+            ]
           },
           {
             "name": "group_stats",
-            "description": "Per-group descriptive statistics."
+            "description": "Per-group descriptive statistics.",
+            "columns": [
+              {
+                "name": "group",
+                "type": "character",
+                "description": "Retained categorical label."
+              },
+              {
+                "name": "n",
+                "type": "integer",
+                "description": "Finite observations in this group."
+              },
+              {
+                "name": "mean",
+                "type": "double",
+                "description": "Group arithmetic mean."
+              },
+              {
+                "name": "median",
+                "type": "double",
+                "description": "Group median."
+              },
+              {
+                "name": "sd",
+                "type": "double",
+                "description": "Group sample standard deviation."
+              }
+            ]
           }
         ]
       },
@@ -497,11 +645,252 @@
         "outputs": [
           {
             "name": "summary",
-            "description": "Method and sample sizes, with effects and diagnostics for inferential methods."
+            "description": "Method and sample sizes, with effects and diagnostics for inferential methods.",
+            "columns": [
+              {
+                "name": "association_type",
+                "type": "character",
+                "description": "Combination of input value types, following eta2 for mixed inputs."
+              },
+              {
+                "name": "method",
+                "type": "character",
+                "description": "Association method actually used, following association_type."
+              },
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Fixed comparison identifier value_by_group.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "n_cells",
+                "type": "integer",
+                "description": "Shared cells retained for the analysis."
+              },
+              {
+                "name": "n_groups",
+                "type": "integer",
+                "description": "Distinct groups meeting the minimum size.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "kruskal_p",
+                "type": "double",
+                "description": "Kruskal-Wallis p-value across retained groups.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "anova_p",
+                "type": "double",
+                "description": "One-way ANOVA p-value for the group term.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "eta2",
+                "type": "double",
+                "description": "Between-group sum of squares divided by total sum of squares.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "n_dropped",
+                "type": "integer",
+                "description": "Shared cells excluded for incomplete label pairs.",
+                "when": "method = counts"
+              },
+              {
+                "name": "missing_label_policy",
+                "type": "character",
+                "description": "Policy for missing or empty categorical labels.",
+                "when": "method = counts"
+              },
+              {
+                "name": "n_a_levels",
+                "type": "integer",
+                "description": "Distinct retained labels in A.",
+                "when": "Two categorical vectors"
+              },
+              {
+                "name": "n_b_levels",
+                "type": "integer",
+                "description": "Distinct retained labels in B.",
+                "when": "Two categorical vectors"
+              },
+              {
+                "name": "statistic",
+                "type": "double",
+                "description": "Pearson chi-square statistic even when Fisher supplies the p-value.",
+                "when": "Categorical test with chi-square or Fisher method"
+              },
+              {
+                "name": "p_value",
+                "type": "double",
+                "description": "P-value from the selected categorical test.",
+                "when": "Categorical test with chi-square or Fisher method"
+              },
+              {
+                "name": "pearson",
+                "type": "double",
+                "description": "Linear correlation of paired values.",
+                "when": "Two continuous vectors"
+              },
+              {
+                "name": "pearson_p",
+                "type": "double",
+                "description": "Two-sided Pearson correlation p-value.",
+                "when": "Two continuous vectors"
+              },
+              {
+                "name": "spearman",
+                "type": "double",
+                "description": "Rank correlation of paired values.",
+                "when": "Two continuous vectors"
+              },
+              {
+                "name": "spearman_p",
+                "type": "double",
+                "description": "Approximate two-sided Spearman p-value.",
+                "when": "Two continuous vectors"
+              },
+              {
+                "name": "effect_size",
+                "type": "double",
+                "description": "Cramer's V for a categorical test or Pearson correlation for two continuous vectors.",
+                "when": "Categorical test or two continuous vectors"
+              },
+              {
+                "name": "effect_size_name",
+                "type": "character",
+                "description": "Effect measure identifier for Cramer's V, eta squared or Pearson correlation.",
+                "when": "All methods except counts"
+              },
+              {
+                "name": "min_expected",
+                "type": "double",
+                "description": "Smallest expected contingency count under independence.",
+                "when": "Categorical test with chi-square or Fisher method"
+              },
+              {
+                "name": "n_expected_lt_5",
+                "type": "integer",
+                "description": "Contingency cells with expected count below five.",
+                "when": "Categorical test with chi-square or Fisher method"
+              },
+              {
+                "name": "expected_count_ok",
+                "type": "logical",
+                "description": "Whether all expected counts are at least five.",
+                "when": "Categorical test with chi-square or Fisher method"
+              }
+            ]
           },
           {
             "name": "detail",
-            "description": "Counts with both margins and conditional fractions, or method-specific test details."
+            "description": "Counts with both margins and conditional fractions, or method-specific test details.",
+            "columns": [
+              {
+                "name": "a_level",
+                "type": "character",
+                "description": "Category from vector A.",
+                "when": "Two categorical vectors"
+              },
+              {
+                "name": "b_level",
+                "type": "character",
+                "description": "Category from vector B.",
+                "when": "Two categorical vectors"
+              },
+              {
+                "name": "observed",
+                "type": "integer",
+                "description": "Cells carrying this label pair.",
+                "when": "Two categorical vectors"
+              },
+              {
+                "name": "a_total",
+                "type": "integer",
+                "description": "Cells with this A label across B labels.",
+                "when": "method = counts"
+              },
+              {
+                "name": "b_total",
+                "type": "integer",
+                "description": "Cells with this B label across A labels.",
+                "when": "method = counts"
+              },
+              {
+                "name": "fraction_within_a",
+                "type": "double",
+                "description": "Observed count divided by the A total.",
+                "when": "method = counts"
+              },
+              {
+                "name": "fraction_within_b",
+                "type": "double",
+                "description": "Observed count divided by the B total.",
+                "when": "method = counts"
+              },
+              {
+                "name": "expected",
+                "type": "double",
+                "description": "Expected count under label independence.",
+                "when": "Categorical test with chi-square or Fisher method"
+              },
+              {
+                "name": "pearson_residual",
+                "type": "double",
+                "description": "Observed minus expected count divided by the square root of the expectation.",
+                "when": "Categorical test with chi-square or Fisher method"
+              },
+              {
+                "name": "group",
+                "type": "character",
+                "description": "Retained categorical label.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "n",
+                "type": "integer",
+                "description": "Finite observations in this group.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "mean",
+                "type": "double",
+                "description": "Group arithmetic mean.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "median",
+                "type": "double",
+                "description": "Group median.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "sd",
+                "type": "double",
+                "description": "Group sample standard deviation.",
+                "when": "One continuous and one categorical vector"
+              },
+              {
+                "name": "cell_id",
+                "type": "character",
+                "description": "Identifier of the aligned cell.",
+                "when": "Two continuous vectors"
+              },
+              {
+                "name": "a",
+                "type": "double",
+                "description": "Original continuous value from A.",
+                "when": "Two continuous vectors"
+              },
+              {
+                "name": "b",
+                "type": "double",
+                "description": "Original continuous value from B.",
+                "when": "Two continuous vectors"
+              }
+            ]
           }
         ]
       },
@@ -676,11 +1065,152 @@
         "outputs": [
           {
             "name": "summary",
-            "description": "One-row comparison summary with concordance and delta metrics."
+            "description": "One-row comparison summary with concordance and delta metrics.",
+            "columns": [
+              {
+                "name": "signal_a",
+                "type": "character",
+                "description": "Display name supplied for the first signal."
+              },
+              {
+                "name": "signal_b",
+                "type": "character",
+                "description": "Display name supplied for the second signal."
+              },
+              {
+                "name": "compare_space",
+                "type": "character",
+                "description": "Transformation used before comparing the signals."
+              },
+              {
+                "name": "n_shared_cells",
+                "type": "integer",
+                "description": "Cells with finite values for both signals."
+              },
+              {
+                "name": "pearson",
+                "type": "double",
+                "description": "Pearson correlation of shared comparison values."
+              },
+              {
+                "name": "spearman",
+                "type": "double",
+                "description": "Spearman correlation of shared comparison values."
+              },
+              {
+                "name": "kendall",
+                "type": "double",
+                "description": "Kendall rank correlation of shared comparison values."
+              },
+              {
+                "name": "mean_delta",
+                "type": "double",
+                "description": "Mean signed A minus B difference in comparison space."
+              },
+              {
+                "name": "mean_abs_delta",
+                "type": "double",
+                "description": "Mean absolute difference in comparison space."
+              },
+              {
+                "name": "median_abs_delta",
+                "type": "numeric",
+                "description": "Median absolute difference among shared cells."
+              },
+              {
+                "name": "rmse",
+                "type": "double",
+                "description": "Root mean squared difference among shared cells."
+              },
+              {
+                "name": "max_abs_delta",
+                "type": "numeric",
+                "description": "Largest absolute difference among shared cells."
+              },
+              {
+                "name": "n_entered",
+                "type": "integer",
+                "description": "Cells with a rank only in B.",
+                "when": "compare_space = relative_rank"
+              },
+              {
+                "name": "n_exited",
+                "type": "integer",
+                "description": "Cells with a rank only in A.",
+                "when": "compare_space = relative_rank"
+              },
+              {
+                "name": "n_neither",
+                "type": "integer",
+                "description": "Cells missing both ranks on the combined axis.",
+                "when": "compare_space = relative_rank"
+              },
+              {
+                "name": "n_union",
+                "type": "integer",
+                "description": "Cells with a rank in at least one signal.",
+                "when": "compare_space = relative_rank"
+              }
+            ]
           },
           {
             "name": "comparison",
-            "description": "Per-cell values and A minus B differences. Relative ranks retain missing-side flags and membership changes."
+            "description": "Per-cell values and A minus B differences. Relative ranks retain missing-side flags and membership changes.",
+            "columns": [
+              {
+                "name": "cell_id",
+                "type": "character",
+                "description": "Identifier of the aligned cell."
+              },
+              {
+                "name": "a",
+                "type": "double",
+                "description": "Original continuous value from A."
+              },
+              {
+                "name": "b",
+                "type": "double",
+                "description": "Original continuous value from B."
+              },
+              {
+                "name": "missing_a",
+                "type": "logical",
+                "description": "Whether A lacks a relative rank for this cell.",
+                "when": "compare_space = relative_rank"
+              },
+              {
+                "name": "missing_b",
+                "type": "logical",
+                "description": "Whether B lacks a relative rank for this cell.",
+                "when": "compare_space = relative_rank"
+              },
+              {
+                "name": "status",
+                "type": "character",
+                "description": "Membership across A and B as shared, entered, exited or neither.",
+                "when": "compare_space = relative_rank"
+              },
+              {
+                "name": "a_cmp",
+                "type": "numeric",
+                "description": "A value after applying the comparison ranking policy."
+              },
+              {
+                "name": "b_cmp",
+                "type": "numeric",
+                "description": "B value after applying the comparison ranking policy."
+              },
+              {
+                "name": "delta",
+                "type": "numeric",
+                "description": "A minus B in comparison space."
+              },
+              {
+                "name": "abs_delta",
+                "type": "numeric",
+                "description": "Absolute difference in comparison space."
+              }
+            ]
           }
         ]
       },
@@ -850,7 +1380,69 @@
         "outputs": [
           {
             "name": "trend_table",
-            "description": "Per-feature trend statistics (rho, p, adjusted p)."
+            "description": "Per-feature trend statistics (rho, p, adjusted p).",
+            "columns": [
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Feature ID from the input matrix."
+              },
+              {
+                "name": "rho",
+                "type": "double",
+                "description": "Spearman correlation between expression and pseudotime."
+              },
+              {
+                "name": "abs_rho",
+                "type": "double",
+                "description": "Absolute rank correlation."
+              },
+              {
+                "name": "direction",
+                "type": "character",
+                "description": "Direction label up, down or flat according to the sign of rho."
+              },
+              {
+                "name": "slope",
+                "type": "double",
+                "description": "Linear regression slope of expression on pseudotime."
+              },
+              {
+                "name": "p_val",
+                "type": "double",
+                "description": "Approximate two-sided correlation p-value."
+              },
+              {
+                "name": "pct_nonzero",
+                "type": "double",
+                "description": "Fraction of included cells with positive expression."
+              },
+              {
+                "name": "sd_expr",
+                "type": "double",
+                "description": "Sample standard deviation of included expression values."
+              },
+              {
+                "name": "mean_expr",
+                "type": "double",
+                "description": "Mean expression across included cells."
+              },
+              {
+                "name": "n_used",
+                "type": "integer",
+                "description": "Cells with finite expression and pseudotime used for the feature."
+              },
+              {
+                "name": "n_dropped_na",
+                "type": "integer",
+                "description": "Cells excluded for nonfinite expression after restricting to finite pseudotime."
+              },
+              {
+                "name": "p_val_adj",
+                "type": "double",
+                "description": "P-value adjusted across tested features, positioned after p_val for empty results."
+              }
+            ]
           }
         ]
       },
@@ -1015,7 +1607,69 @@
         "outputs": [
           {
             "name": "contrasts",
-            "description": "Long table in pair-row then value-column order, retaining paired keys, original values, units, sizes and map metadata."
+            "description": "Long table in pair-row then value-column order, retaining paired keys, original values, units, sizes and map metadata.",
+            "columns": [
+              {
+                "name": "pair_row",
+                "type": "integer",
+                "description": "One-based input row in the directed pair map."
+              },
+              {
+                "name": "pair__{column}",
+                "type": "source",
+                "description": "Original pair metadata in input order.",
+                "when": "One column per input pairs field"
+              },
+              {
+                "name": "target_key__{column}",
+                "type": "source",
+                "description": "Matched target key from the summary.",
+                "when": "For each summary_keys entry, followed by its reference key"
+              },
+              {
+                "name": "reference_key__{column}",
+                "type": "source",
+                "description": "Matched reference key from the summary.",
+                "when": "For each summary_keys entry, after its target key"
+              },
+              {
+                "name": "value_column",
+                "type": "character",
+                "description": "Name of the summary measurement being contrasted."
+              },
+              {
+                "name": "target_value",
+                "type": "double",
+                "description": "Measurement in the target row."
+              },
+              {
+                "name": "reference_value",
+                "type": "double",
+                "description": "Measurement in the reference row."
+              },
+              {
+                "name": "difference",
+                "type": "double",
+                "description": "Target value minus reference value."
+              },
+              {
+                "name": "unit",
+                "type": "character",
+                "description": "Shared unit label, or NA if unit columns were omitted."
+              },
+              {
+                "name": "target_size__{column}",
+                "type": "source",
+                "description": "Target row size copied from the summary.",
+                "when": "For each size_columns entry, followed by its reference size"
+              },
+              {
+                "name": "reference_size__{column}",
+                "type": "source",
+                "description": "Reference row size copied from the summary.",
+                "when": "For each size_columns entry, after its target size"
+              }
+            ]
           }
         ]
       },
@@ -1213,11 +1867,180 @@
         "outputs": [
           {
             "name": "summary",
-            "description": "Per-group/value bias, MAE, MSE, RMSE, Pearson, cosine, raw sign agreement and undefined-metric status."
+            "description": "Per-group/value bias, MAE, MSE, RMSE, Pearson, cosine, raw sign agreement and undefined-metric status.",
+            "columns": [
+              {
+                "name": "group__{column}",
+                "type": "source",
+                "description": "Group key copied from A.",
+                "when": "One column per group_keys entry"
+              },
+              {
+                "name": "a_value_column",
+                "type": "character",
+                "description": "Input measurement column from A."
+              },
+              {
+                "name": "b_value_column",
+                "type": "character",
+                "description": "Corresponding measurement column from B."
+              },
+              {
+                "name": "compare_space",
+                "type": "character",
+                "description": "Raw values or within-group average ranks."
+              },
+              {
+                "name": "n_pairs",
+                "type": "integer",
+                "description": "Matched rows contributing to this group and value pair."
+              },
+              {
+                "name": "unit",
+                "type": "character",
+                "description": "Shared measurement unit or NA if undeclared."
+              },
+              {
+                "name": "compare_unit",
+                "type": "character",
+                "description": "Rank for ranked comparisons or the original unit for raw values."
+              },
+              {
+                "name": "mean_delta",
+                "type": "double",
+                "description": "Mean signed A minus B difference in comparison space."
+              },
+              {
+                "name": "mean_abs_delta",
+                "type": "double",
+                "description": "Mean absolute difference in comparison space."
+              },
+              {
+                "name": "mse",
+                "type": "double",
+                "description": "Mean squared difference in comparison space."
+              },
+              {
+                "name": "rmse",
+                "type": "double",
+                "description": "Square root of the mean squared difference."
+              },
+              {
+                "name": "pearson",
+                "type": "double",
+                "description": "Pearson correlation of compared values."
+              },
+              {
+                "name": "pearson_status",
+                "type": "character",
+                "description": "Whether Pearson correlation was defined or why it was unavailable."
+              },
+              {
+                "name": "cosine",
+                "type": "double",
+                "description": "Cosine similarity of compared vectors."
+              },
+              {
+                "name": "cosine_status",
+                "type": "character",
+                "description": "Whether cosine similarity was defined or why it was unavailable."
+              },
+              {
+                "name": "raw_sign_agreement",
+                "type": "double",
+                "description": "Fraction of original value pairs with equal signs, including two zeros."
+              }
+            ]
           },
           {
             "name": "comparison",
-            "description": "Paired typed keys, raw/compared values, differences, squared errors, units and declared sizes."
+            "description": "Paired typed keys, raw/compared values, differences, squared errors, units and declared sizes.",
+            "columns": [
+              {
+                "name": "pair_row",
+                "type": "integer",
+                "description": "One-based row in A matched to a unique row in B."
+              },
+              {
+                "name": "a_key__{column}",
+                "type": "source",
+                "description": "Original key from A.",
+                "when": "One column per a_keys entry"
+              },
+              {
+                "name": "b_key__{column}",
+                "type": "source",
+                "description": "Corresponding key from B.",
+                "when": "One column per b_keys entry"
+              },
+              {
+                "name": "a_size__{column}",
+                "type": "source",
+                "description": "Size copied from A.",
+                "when": "One column per a_sizes entry"
+              },
+              {
+                "name": "b_size__{column}",
+                "type": "source",
+                "description": "Size copied from B.",
+                "when": "One column per b_sizes entry"
+              },
+              {
+                "name": "a_value_column",
+                "type": "character",
+                "description": "Input measurement column from A."
+              },
+              {
+                "name": "b_value_column",
+                "type": "character",
+                "description": "Corresponding measurement column from B."
+              },
+              {
+                "name": "b_cmp",
+                "type": "double",
+                "description": "Raw B value or its average rank within the group."
+              },
+              {
+                "name": "a_cmp",
+                "type": "double",
+                "description": "Raw A value or its average rank within the group."
+              },
+              {
+                "name": "b",
+                "type": "double",
+                "description": "Original matched B measurement."
+              },
+              {
+                "name": "a",
+                "type": "double",
+                "description": "Original A measurement."
+              },
+              {
+                "name": "unit",
+                "type": "character",
+                "description": "Shared measurement unit or NA if undeclared."
+              },
+              {
+                "name": "compare_unit",
+                "type": "character",
+                "description": "Rank for ranked comparisons or the original unit for raw values."
+              },
+              {
+                "name": "delta",
+                "type": "double",
+                "description": "A minus B in comparison space."
+              },
+              {
+                "name": "abs_delta",
+                "type": "double",
+                "description": "Absolute difference in comparison space."
+              },
+              {
+                "name": "squared_error",
+                "type": "double",
+                "description": "Squared difference in comparison space."
+              }
+            ]
           }
         ]
       },
@@ -1679,7 +2502,49 @@
         "outputs": [
           {
             "name": "summaries",
-            "description": "Means, group sizes, valid and dropped counts, n_positive and positive_fraction among finite observations."
+            "description": "Means, group sizes, valid and dropped counts, n_positive and positive_fraction among finite observations.",
+            "columns": [
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Feature ID from the input matrix."
+              },
+              {
+                "name": "group_id",
+                "type": "character",
+                "description": "Label of the selected cell group."
+              },
+              {
+                "name": "score_mean",
+                "type": "double",
+                "description": "Mean of finite values including implicit sparse zeros."
+              },
+              {
+                "name": "n_cells_group",
+                "type": "integer",
+                "description": "Labelled cells in this group."
+              },
+              {
+                "name": "n_valid",
+                "type": "integer",
+                "description": "Cells with finite values for this feature."
+              },
+              {
+                "name": "n_dropped",
+                "type": "integer",
+                "description": "Cells omitted for nonfinite values."
+              },
+              {
+                "name": "n_positive",
+                "type": "integer",
+                "description": "Cells with a strictly positive finite value."
+              },
+              {
+                "name": "positive_fraction",
+                "type": "double",
+                "description": "Positive count divided by valid count, or NA without valid values."
+              }
+            ]
           }
         ]
       },
@@ -1821,7 +2686,40 @@
         "outputs": [
           {
             "name": "summaries",
-            "description": "Grouping columns plus value_column,score_mean,n_rows_group,n_valid,n_dropped; empty input stays empty."
+            "description": "Grouping columns plus value_column,score_mean,n_rows_group,n_valid,n_dropped; empty input stays empty.",
+            "columns": [
+              {
+                "name": "{group_columns}",
+                "type": "source",
+                "description": "Group identifiers copied with their original names and types.",
+                "when": "One column per group_columns entry in declared order"
+              },
+              {
+                "name": "value_column",
+                "type": "character",
+                "description": "Name of the input measurement summarized."
+              },
+              {
+                "name": "score_mean",
+                "type": "double",
+                "description": "Mean of finite observations, or NA when none are finite."
+              },
+              {
+                "name": "n_rows_group",
+                "type": "integer",
+                "description": "All group rows including repeated observations."
+              },
+              {
+                "name": "n_valid",
+                "type": "integer",
+                "description": "Rows with finite values in the measurement column."
+              },
+              {
+                "name": "n_dropped",
+                "type": "integer",
+                "description": "Rows excluded for nonfinite measurements."
+              }
+            ]
           }
         ]
       }
@@ -1975,7 +2873,21 @@
         "outputs": [
           {
             "name": "projected",
-            "description": "All map columns/rows in original order, followed by explicitly renamed source columns."
+            "description": "All map columns/rows in original order, followed by explicitly renamed source columns.",
+            "columns": [
+              {
+                "name": "{map_column}",
+                "type": "source",
+                "description": "Original map field with repeated rows preserved.",
+                "when": "One column per map field in input order"
+              },
+              {
+                "name": "{output_columns}",
+                "type": "source",
+                "description": "Matched source value or typed NA for retained unmatched keys.",
+                "when": "One field per output_columns entry paired positionally with source_columns"
+              }
+            ]
           }
         ]
       }
@@ -2142,15 +3054,166 @@
         "outputs": [
           {
             "name": "matches",
-            "description": "Record-level matches with status for ambiguous, missing and unmatched identifiers."
+            "description": "Record-level matches with status for ambiguous, missing and unmatched identifiers.",
+            "columns": [
+              {
+                "name": "source_id",
+                "type": "character",
+                "description": "Identifier from the input record."
+              },
+              {
+                "name": "record_row",
+                "type": "integer",
+                "description": "One-based input record position."
+              },
+              {
+                "name": "target_id",
+                "type": "character",
+                "description": "Matched target identifier, or NA if unmatched."
+              },
+              {
+                "name": "mapping_row",
+                "type": "integer",
+                "description": "One-based matching map row, or NA without a valid match."
+              },
+              {
+                "name": "source_target_count",
+                "type": "integer",
+                "description": "Distinct valid targets for this source, zero without a valid pair."
+              },
+              {
+                "name": "target_source_count",
+                "type": "integer",
+                "description": "Distinct valid sources for this target, zero without a valid pair."
+              },
+              {
+                "name": "duplicate_pair_count",
+                "type": "integer",
+                "description": "Valid occurrences of this exact pair, including the current row."
+              },
+              {
+                "name": "status",
+                "type": "character",
+                "description": "Match classification as missing_source, unmatched, ambiguous or matched."
+              },
+              {
+                "name": "source_namespace",
+                "type": "character",
+                "description": "Declared identifier system for source values."
+              },
+              {
+                "name": "target_namespace",
+                "type": "character",
+                "description": "Declared identifier system for target values."
+              }
+            ]
           },
           {
             "name": "mapping_audit",
-            "description": "Mapping row diagnostics, including duplicate pairs and invalid identifiers."
+            "description": "Mapping row diagnostics, including duplicate pairs and invalid identifiers.",
+            "columns": [
+              {
+                "name": "mapping_row",
+                "type": "integer",
+                "description": "One-based position in the input mapping."
+              },
+              {
+                "name": "source_id",
+                "type": "character",
+                "description": "Source identifier as supplied in the mapping."
+              },
+              {
+                "name": "target_id",
+                "type": "character",
+                "description": "Target identifier as supplied in the mapping."
+              },
+              {
+                "name": "status",
+                "type": "character",
+                "description": "Mapping validity or which identifiers are missing."
+              },
+              {
+                "name": "source_target_count",
+                "type": "integer",
+                "description": "Distinct valid targets for this source, zero without a valid pair."
+              },
+              {
+                "name": "target_source_count",
+                "type": "integer",
+                "description": "Distinct valid sources for this target, zero without a valid pair."
+              },
+              {
+                "name": "duplicate_pair_count",
+                "type": "integer",
+                "description": "Valid occurrences of this exact pair, including the current row."
+              },
+              {
+                "name": "source_namespace",
+                "type": "character",
+                "description": "Declared identifier system for source values."
+              },
+              {
+                "name": "target_namespace",
+                "type": "character",
+                "description": "Declared identifier system for target values."
+              }
+            ]
           },
           {
             "name": "summary",
-            "description": "Input coverage and counts of ambiguous or invalid mappings for checking translation quality."
+            "description": "Input coverage and counts of ambiguous or invalid mappings for checking translation quality.",
+            "columns": [
+              {
+                "name": "input_rows",
+                "type": "integer",
+                "description": "Number of input records."
+              },
+              {
+                "name": "mapping_rows",
+                "type": "integer",
+                "description": "Number of supplied mapping rows."
+              },
+              {
+                "name": "valid_mapping_rows",
+                "type": "integer",
+                "description": "Map rows with both identifiers present."
+              },
+              {
+                "name": "invalid_mapping_rows",
+                "type": "integer",
+                "description": "Map rows missing either or both identifiers."
+              },
+              {
+                "name": "output_rows",
+                "type": "integer",
+                "description": "Rows after retaining unmatched records and expanding all valid matches."
+              },
+              {
+                "name": "matched_input_rows",
+                "type": "integer",
+                "description": "Records with at least one valid mapping."
+              },
+              {
+                "name": "unmatched_input_rows",
+                "type": "integer",
+                "description": "Records with a present identifier and no valid mapping."
+              },
+              {
+                "name": "missing_input_rows",
+                "type": "integer",
+                "description": "Records with a missing or empty identifier."
+              },
+              {
+                "name": "ambiguous_input_rows",
+                "type": "integer",
+                "description": "Records whose source maps to multiple distinct targets."
+              },
+              {
+                "name": "duplicate_mapping_rows",
+                "type": "integer",
+                "description": "Excess occurrences beyond each distinct valid pair."
+              }
+            ]
           }
         ]
       }
@@ -2517,7 +3580,149 @@
         "outputs": [
           {
             "name": "summaries",
-            "description": "Cohort and feature or signal summaries of differences between queries and their member baselines."
+            "description": "Cohort and feature or signal summaries of differences between queries and their member baselines.",
+            "columns": [
+              {
+                "name": "signal_id",
+                "type": "character",
+                "description": "Feature ID or family key shared by query and reference."
+              },
+              {
+                "name": "cohort_id",
+                "type": "character",
+                "description": "Cohort label supplied by the query design."
+              },
+              {
+                "name": "measurement_unit",
+                "type": "character",
+                "description": "Declared unit of the query measurements."
+              },
+              {
+                "name": "n_queries_requested",
+                "type": "integer",
+                "description": "Queries assigned to this cohort."
+              },
+              {
+                "name": "n_queries_used",
+                "type": "integer",
+                "description": "Queries with finite measurements and valid local baselines."
+              },
+              {
+                "name": "n_queries_dropped",
+                "type": "integer",
+                "description": "Requested queries excluded from the paired statistics."
+              },
+              {
+                "name": "n_reference_memberships_requested",
+                "type": "integer",
+                "description": "Total reference memberships across requested queries, counting overlap."
+              },
+              {
+                "name": "n_reference_measurements_present",
+                "type": "double",
+                "description": "Requested memberships with a recorded signal value, including nonfinite values."
+              },
+              {
+                "name": "n_reference_measurements_finite",
+                "type": "double",
+                "description": "Recorded memberships with a finite signal value."
+              },
+              {
+                "name": "n_reference_measurements_missing",
+                "type": "double",
+                "description": "Requested memberships without a recorded signal value."
+              },
+              {
+                "name": "n_reference_measurements_nonfinite",
+                "type": "double",
+                "description": "Recorded memberships with a nonfinite signal value."
+              },
+              {
+                "name": "n_reference_measurements_used",
+                "type": "double",
+                "description": "Finite reference observations belonging to retained queries."
+              },
+              {
+                "name": "mean_query_value",
+                "type": "double",
+                "description": "Mean signal across retained queries."
+              },
+              {
+                "name": "mean_reference_mean",
+                "type": "double",
+                "description": "Average of per-query reference means."
+              },
+              {
+                "name": "mean_reference_median",
+                "type": "double",
+                "description": "Average of per-query reference medians."
+              },
+              {
+                "name": "mean_reference_baseline",
+                "type": "double",
+                "description": "Average of the selected local baselines."
+              },
+              {
+                "name": "mean_paired_delta",
+                "type": "double",
+                "description": "Average query value minus its local reference baseline."
+              },
+              {
+                "name": "q25_paired_delta",
+                "type": "double",
+                "description": "Lower quartile of paired differences using type 7 interpolation."
+              },
+              {
+                "name": "median_paired_delta",
+                "type": "double",
+                "description": "Median of query minus baseline differences."
+              },
+              {
+                "name": "q75_paired_delta",
+                "type": "double",
+                "description": "Upper quartile of paired differences using type 7 interpolation."
+              },
+              {
+                "name": "iqr_paired_delta",
+                "type": "double",
+                "description": "Upper minus lower quartile of paired differences."
+              },
+              {
+                "name": "fraction_positive",
+                "type": "double",
+                "description": "Fraction of retained differences above the direction tolerance."
+              },
+              {
+                "name": "fraction_negative",
+                "type": "double",
+                "description": "Fraction of retained differences below the negative direction tolerance."
+              },
+              {
+                "name": "fraction_tied",
+                "type": "double",
+                "description": "Fraction of retained differences within the inclusive tolerance."
+              },
+              {
+                "name": "mean_query_detection",
+                "type": "double",
+                "description": "Fraction of retained queries above the detection threshold."
+              },
+              {
+                "name": "mean_reference_detection",
+                "type": "double",
+                "description": "Average of local reference detection fractions across retained queries."
+              },
+              {
+                "name": "mean_detection_delta",
+                "type": "double",
+                "description": "Mean query detection minus local reference detection fraction."
+              },
+              {
+                "name": "status",
+                "type": "character",
+                "description": "Whether any valid queries contributed."
+              }
+            ]
           }
         ]
       }
@@ -2748,7 +3953,99 @@
         "outputs": [
           {
             "name": "summaries",
-            "description": "Compact counts/fractions, group sizes, eligible/missing counts and pair contingency cells. Explicit pairs supplied through the programmatic pairs parameter."
+            "description": "Compact counts/fractions, group sizes, eligible/missing counts and pair contingency cells. Explicit pairs supplied through the programmatic pairs parameter.",
+            "columns": [
+              {
+                "name": "summary_kind",
+                "type": "character",
+                "description": "Single feature or explicit feature pair."
+              },
+              {
+                "name": "summary_key",
+                "type": "character",
+                "description": "Feature identifier or assigned pair key."
+              },
+              {
+                "name": "feature_a",
+                "type": "character",
+                "description": "First or only feature measured."
+              },
+              {
+                "name": "feature_b",
+                "type": "character",
+                "description": "Second feature in a pair, otherwise NA."
+              },
+              {
+                "name": "group_id",
+                "type": "character",
+                "description": "Group label for this set of cells."
+              },
+              {
+                "name": "stratum_id",
+                "type": "character",
+                "description": "Stratum label, or NA without stratification."
+              },
+              {
+                "name": "n_cells_group",
+                "type": "integer",
+                "description": "Labelled cells sharing this group and stratum."
+              },
+              {
+                "name": "n_eligible",
+                "type": "integer",
+                "description": "Cells with finite measurements for all required features."
+              },
+              {
+                "name": "n_missing",
+                "type": "integer",
+                "description": "Cells excluded for missing or nonfinite measurements."
+              },
+              {
+                "name": "detected_count",
+                "type": "integer",
+                "description": "Eligible cells exceeding the threshold for every required feature."
+              },
+              {
+                "name": "detected_fraction",
+                "type": "double",
+                "description": "Detected count divided by eligible cells, or NA when none qualify."
+              },
+              {
+                "name": "detected_a",
+                "type": "integer",
+                "description": "Eligible cells detecting feature A."
+              },
+              {
+                "name": "detected_b",
+                "type": "integer",
+                "description": "Eligible cells detecting feature B, or NA for a single feature."
+              },
+              {
+                "name": "n00",
+                "type": "integer",
+                "description": "Eligible cells detecting neither member of a pair, otherwise NA."
+              },
+              {
+                "name": "n01",
+                "type": "integer",
+                "description": "Eligible cells detecting only B in a pair, otherwise NA."
+              },
+              {
+                "name": "n10",
+                "type": "integer",
+                "description": "Eligible cells detecting only A in a pair, otherwise NA."
+              },
+              {
+                "name": "n11",
+                "type": "integer",
+                "description": "Eligible cells detecting both members of a pair, otherwise NA."
+              },
+              {
+                "name": "status",
+                "type": "character",
+                "description": "Whether any cells have eligible measurements."
+              }
+            ]
           }
         ]
       },
@@ -2829,7 +4126,39 @@
         "outputs": [
           {
             "name": "de_table",
-            "description": "Qualifying gene rows, avg_log2FC, exact detection fractions pct_a and pct_b, two-sided p_val and all-gene Bonferroni p_val_adj. No significance filter."
+            "description": "Qualifying gene rows, avg_log2FC, exact detection fractions pct_a and pct_b, two-sided p_val and all-gene Bonferroni p_val_adj. No significance filter.",
+            "columns": [
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Feature ID from the input matrix."
+              },
+              {
+                "name": "avg_log2FC",
+                "type": "double",
+                "description": "Group A minus group B log2 expression, using log2((sum(expm1(x)) + 1) / group size)."
+              },
+              {
+                "name": "pct_a",
+                "type": "double",
+                "description": "Fraction of group A cells with positive expression."
+              },
+              {
+                "name": "pct_b",
+                "type": "double",
+                "description": "Fraction of group B cells with positive expression."
+              },
+              {
+                "name": "p_val",
+                "type": "double",
+                "description": "Two-sided Wilcoxon rank-sum p-value with tie and continuity corrections, equal to one for all ties."
+              },
+              {
+                "name": "p_val_adj",
+                "type": "double",
+                "description": "Bonferroni p-value across all input features, including filtered features, capped at one."
+              }
+            ]
           }
         ]
       },
