@@ -255,7 +255,8 @@
         {
           "name": "clusters",
           "kind": "cell_vector",
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "clustering", "value_kind": "categorical"}
         }
       ],
       "params_schema": {
@@ -836,12 +837,14 @@
           "feature_selection_parameter": "features",
           "read_mode": "ordered_features",
           "block_size_parameter": "chunk_size",
-          "reader_name": "trend_chunks"
+          "reader_name": "trend_chunks",
+          "matrix_contract": {"layers": "any"}
         },
         {
           "name": "pseudotime",
           "kind": "cell_vector",
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "pseudotime", "value_kind": "continuous"}
         }
       ],
       "params_schema": {
@@ -1001,12 +1004,14 @@
         {
           "name": "summaries",
           "kind": "obs_table",
-          "participation": "reference"
+          "participation": "reference",
+          "column_parameters": ["summary_keys", "value_columns", "unit_columns", "size_columns"]
         },
         {
           "name": "pairs",
           "kind": "obs_table",
-          "participation": "reference"
+          "participation": "reference",
+          "column_parameters": ["target_keys", "reference_keys"]
         }
       ],
       "params_schema": {
@@ -1201,12 +1206,14 @@
         {
           "name": "a",
           "kind": "obs_table",
-          "participation": "reference"
+          "participation": "reference",
+          "column_parameters": ["a_keys", "a_values", "a_units", "a_sizes"]
         },
         {
           "name": "b",
           "kind": "obs_table",
-          "participation": "reference"
+          "participation": "reference",
+          "column_parameters": ["b_keys", "b_values", "b_units", "b_sizes"]
         }
       ],
       "params_schema": {
@@ -1393,7 +1400,8 @@
           "feature_selection_parameter": "features",
           "read_mode": "ordered_features",
           "block_size_parameter": "chunk_size",
-          "reader_name": "matrix_chunks"
+          "reader_name": "matrix_chunks",
+          "matrix_contract": {"layers": "any"}
         }
       ],
       "params_schema": {
@@ -1558,7 +1566,8 @@
         {
           "name": "table",
           "kind": "obs_table",
-          "participation": "reference"
+          "participation": "reference",
+          "column_parameters": ["group_columns", "value_columns"]
         }
       ],
       "params_schema": {
@@ -1683,12 +1692,14 @@
         {
           "name": "source",
           "kind": "obs_table",
-          "participation": "reference"
+          "participation": "reference",
+          "column_parameters": ["source_keys", "source_columns"]
         },
         {
           "name": "map",
           "kind": "obs_table",
-          "participation": "reference"
+          "participation": "reference",
+          "column_parameters": ["map_keys"]
         }
       ],
       "params_schema": {
@@ -1836,13 +1847,15 @@
           "name": "records",
           "kind": "obs_table",
           "participation": "reference",
-          "reference_policy": "completed_producer_bound_v1"
+          "reference_policy": "completed_producer_bound_v1",
+          "column_parameters": ["record_key"]
         },
         {
           "name": "mapping",
           "kind": "obs_table",
           "participation": "reference",
-          "reference_policy": "completed_producer_bound_v1"
+          "reference_policy": "completed_producer_bound_v1",
+          "column_parameters": ["source_key", "target_key"]
         }
       ],
       "outputs": [
@@ -2008,12 +2021,14 @@
         {
           "name": "memberships",
           "kind": "obs_table",
-          "participation": "reference"
+          "participation": "reference",
+          "column_parameters": ["query_column", "member_column"]
         },
         {
           "name": "queries",
           "kind": "obs_table",
-          "participation": "reference"
+          "participation": "reference",
+          "column_parameters": ["query_column", "cohort_column", "self_column"]
         },
         {
           "name": "reference_matrix",
@@ -2377,7 +2392,8 @@
           "feature_selection_parameter": "features",
           "read_mode": "ordered_cells",
           "block_size_parameter": "cell_chunk_size",
-          "reader_name": "matrix_chunks"
+          "reader_name": "matrix_chunks",
+          "matrix_contract": {"layers": "any"}
         }
       ],
       "params_schema": {
@@ -2858,7 +2874,8 @@
         {
           "name": "clusters",
           "kind": "cell_vector",
-          "participation": "selected"
+          "participation": "selected",
+          "vector_selection": {"role": "clustering", "value_kind": "categorical"}
         }
       ],
       "params_schema": {
