@@ -222,3 +222,10 @@ data, declare `feature_type = "gene"` and
 log1p of library-size-normalized counts. These operations apply `expm1`
 when calculating group means. Relabelling raw counts changes the meaning
 of the reported fold change.
+
+## Installed walkthroughs
+
+Use the qualified name with `wb$guide(operation, format = "list")$walkthrough` to locate the installed copy.
+
+- [`scwbstatistics::de_wilcox`](inst/scworkbench/guides/de_wilcox.md)
+- [`scwbstatistics::markers_wilcox_seurat`](inst/scworkbench/guides/markers_wilcox_seurat.md)
