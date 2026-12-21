@@ -31,6 +31,20 @@ ranks <- run("cell_vector_compare", a = a, b = b_score)
 trend <- run("feature_trend_spearman", matrix = "rna", pseudotime = a)
 detection <- run("grouped_detection_summary", matrix = "rna", features = genes[1:3],
                  group_field = "group")
+totals <- run("matrix_cell_totals", matrix = "rna")
+if (requireNamespace("scwbGenePrograms", quietly = TRUE)) {
+  wb_operation_pack_load("scwbGenePrograms")
+  qc <- wb_session_run_op(totals$session, b, "scwbgeneprograms::cell_vector_family_qc",
+    inputs = list(signal = ref(totals, "totals"), grouping = label, min_cells = 1L))
+  print(qc$run$outputs$group_summary$table)
+}
+means <- run("matrix_group_reduce", matrix = "rna", groups = label, features = genes[1:3])
+sample_id <- wb_prim_cell_vector(setNames(rep(c("X", "Y"), 30), cells), "categorical")
+cross <- run("cell_vector_association", a = label, b = sample_id, method = "counts")
+# Synthetic retained ranks on a common axis, with distinct absent cells.
+left <- wb_prim_cell_vector(setNames(c(NA, seq(0, 1, length.out = 59)), cells), "continuous")
+right <- wb_prim_cell_vector(setNames(c(seq(0, 1, length.out = 59), NA), cells), "continuous")
+shift <- run("cell_vector_compare", a = left, b = right, compare_space = "relative_rank")
 records <- wb_prim_obs_table(data.frame(id = c("x", "y")))
 mapping <- wb_prim_obs_table(data.frame(old = c("x", "y"), new = c("X", "Y")))
 source <- list(inputs = list(wb_source_input(source_id = "identifiers", role = "mapping",
@@ -40,6 +54,6 @@ mapping <- wb_import_table(b, mapping, "mapping", source, "old")
 ids <- run("keyed_identifier_map", records = records, mapping = mapping, record_key = "id",
            source_key = "old", target_key = "new", source_namespace = "lower",
            target_namespace = "upper")
-for (z in list(de, markers, association, paired, ranks, trend, detection, ids))
+for (z in list(de, markers, association, paired, ranks, trend, detection, ids, totals, means, cross, shift))
   wb_session_discard(z$session)
 wb_close_bundle(b)

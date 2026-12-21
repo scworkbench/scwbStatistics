@@ -14,7 +14,7 @@ narrow continuous-by-categorical predecessor returning \code{assoc_summary}
 and \code{group_stats}; \code{cell_vector_association} is a distinct typed
 dispatcher returning \code{summary} and method-specific \code{detail}.
 \code{cell_vector_compare} compares shared numeric cell vectors in raw or rank
-space. \code{feature_trend_spearman} tests feature values against a continuous
+space. The relative_rank mode accepts retained relative ranks on the same full review axis with NA outside each population. It retains missing-side flags and computes A minus B on shared cells. Supply the complete axis because core intersects selected IDs. The counts method of cell_vector_association returns observed counts, both margins and both within-level fractions for complete categorical pairs. Set missing_label_policy to drop to omit incomplete pairs explicitly. \code{feature_trend_spearman} tests feature values against a continuous
 cell vector and produces identical canonical output for chunked and unchunked
 execution. These are operation names, not exported R functions; inspect live
 interfaces with \code{scworkbench::wb_op_interface()} after activation.

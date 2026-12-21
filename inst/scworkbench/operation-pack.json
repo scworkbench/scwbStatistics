@@ -3,7 +3,7 @@
   "namespace": "scwbstatistics",
   "package": {
     "name": "scwbStatistics",
-    "version": "0.1.10"
+    "version": "0.1.11"
   },
   "backend": "R",
   "entry_point": "scwbStatistics::register_operation_pack",
@@ -464,7 +464,7 @@
       "name": "cell_vector_association",
       "qualified_name": "scwbstatistics::cell_vector_association",
       "title": "Cell Vector Association",
-      "description": "Associate two typed cell vectors with categorical and continuous dispatch.",
+      "description": "Associate two typed cell vectors with categorical and continuous dispatch. Use counts for a descriptive cross-tabulation without testing.",
       "public_interface": {
         "intent": [
           "statistics",
@@ -498,16 +498,21 @@
             "name": "method",
             "type": "choice",
             "help": "Association method or typed automatic dispatch."
+          },
+          {
+            "name": "missing_label_policy",
+            "type": "choice",
+            "help": "Counts only. Reject missing or empty labels, or drop incomplete pairs."
           }
         ],
         "outputs": [
           {
             "name": "summary",
-            "description": "Typed association summary including method, effect size, and diagnostics."
+            "description": "Method and sample sizes, with effects and diagnostics for inferential methods."
           },
           {
             "name": "detail",
-            "description": "Contingency, group-statistic, or per-cell association detail appropriate to the dispatched test."
+            "description": "Counts with both margins and conditional fractions, or method-specific test details."
           }
         ]
       },
@@ -517,13 +522,25 @@
           "name": "a",
           "kind": "cell_vector",
           "participation": "selected",
-          "vector_contract": {"role": "any", "value_kinds": ["continuous", "categorical"]}
+          "vector_contract": {
+            "role": "any",
+            "value_kinds": [
+              "continuous",
+              "categorical"
+            ]
+          }
         },
         {
           "name": "b",
           "kind": "cell_vector",
           "participation": "selected",
-          "vector_contract": {"role": "any", "value_kinds": ["continuous", "categorical"]}
+          "vector_contract": {
+            "role": "any",
+            "value_kinds": [
+              "continuous",
+              "categorical"
+            ]
+          }
         }
       ],
       "params_schema": {
@@ -548,8 +565,17 @@
               "chisq",
               "fisher",
               "kruskal_anova",
-              "correlation"
+              "correlation",
+              "counts"
             ]
+          },
+          "missing_label_policy": {
+            "type": "string",
+            "enum": [
+              "error",
+              "drop"
+            ],
+            "default": "error"
           }
         },
         "additionalProperties": false
@@ -617,7 +643,7 @@
       "name": "cell_vector_compare",
       "qualified_name": "scwbstatistics::cell_vector_compare",
       "title": "Cell Vector Comparison",
-      "description": "Compare two cell-level signals on their shared cell universe in raw or rank space.",
+      "description": "Compare two cell-level signals on their shared cell universe in raw or rank space. Relative rank compares precomputed ranks without reranking.",
       "public_interface": {
         "intent": [
           "statistics",
@@ -640,7 +666,7 @@
           {
             "name": "compare_space",
             "type": "choice",
-            "help": "Whether to compare original numeric values or cell ranks."
+            "help": "Use raw values, shared-cell ranks or retained relative_rank values on the full common review axis with NA outside each population."
           },
           {
             "name": "ties_method",
@@ -665,7 +691,7 @@
           },
           {
             "name": "comparison",
-            "description": "Per-cell comparison table with original values, compared values, and deltas."
+            "description": "Per-cell values and A minus B differences. Relative ranks retain missing-side flags and membership changes."
           }
         ]
       },
@@ -675,13 +701,23 @@
           "name": "a",
           "kind": "cell_vector",
           "participation": "selected",
-          "vector_contract": {"role": "any", "value_kinds": ["continuous"]}
+          "vector_contract": {
+            "role": "any",
+            "value_kinds": [
+              "continuous"
+            ]
+          }
         },
         {
           "name": "b",
           "kind": "cell_vector",
           "participation": "selected",
-          "vector_contract": {"role": "any", "value_kinds": ["continuous"]}
+          "vector_contract": {
+            "role": "any",
+            "value_kinds": [
+              "continuous"
+            ]
+          }
         }
       ],
       "params_schema": {
@@ -692,7 +728,8 @@
             "default": "rank",
             "enum": [
               "raw",
-              "rank"
+              "rank",
+              "relative_rank"
             ]
           },
           "ties_method": {
@@ -1387,10 +1424,131 @@
       }
     },
     {
+      "name": "matrix_cell_totals",
+      "qualified_name": "scwbstatistics::matrix_cell_totals",
+      "title": "Raw Counts per Cell",
+      "description": "Sum selected raw counts per cell, retaining measured zeros and count multiplicity.",
+      "runner": ".run_matrix_cell_totals",
+      "inputs": [
+        {
+          "name": "matrix",
+          "kind": "matrix",
+          "participation": "selected",
+          "feature_selection_parameter": "features",
+          "read_mode": "ordered_features",
+          "block_size_parameter": "chunk_size",
+          "reader_name": "matrix_chunks",
+          "matrix_contract": {
+            "measurement": "counts"
+          },
+          "value_policy": "nonnegative_integer_v1"
+        }
+      ],
+      "params_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "default": null,
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "chunk_size": {
+            "type": "integer",
+            "default": 32,
+            "minimum": 1,
+            "maximum": 4096
+          }
+        }
+      },
+      "parameter_bindings": [
+        {
+          "parameter": "features",
+          "policy": "feature_ids_or_all_v1",
+          "input": "matrix"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "totals",
+          "kind": "cell_vector_family",
+          "axis_source": "matrix",
+          "value_kind": "continuous",
+          "key_groups": {
+            "required_keys": [
+              "total"
+            ],
+            "optional_groups": []
+          }
+        }
+      ],
+      "dependencies": [
+        {
+          "requirement_id": "scworkbench_runtime",
+          "kind": "r_package",
+          "name": "scworkbench",
+          "version": {
+            "scheme": "r_package_version_constraint_v1",
+            "specifier": ">=0.1.1,<0.2.0"
+          },
+          "disposition": "required",
+          "import_probe": "wb_prim_cell_vector_family"
+        }
+      ],
+      "promotion_closure": {
+        "totals": [
+          "totals"
+        ]
+      },
+      "public_interface": {
+        "intent": [
+          "statistics",
+          "qc"
+        ],
+        "inputs": [
+          {
+            "name": "matrix",
+            "label": "Selected matrix",
+            "help": "Feature-by-cell values read in feature partitions."
+          }
+        ],
+        "parameters": [
+          {
+            "scientific": {
+              "role": "feature_selection",
+              "scope": "matrix"
+            },
+            "name": "features",
+            "type": "string_vec",
+            "help": "Optional ordered feature selection."
+          },
+          {
+            "name": "chunk_size",
+            "type": "int",
+            "help": "Maximum features per authenticated partition."
+          }
+        ],
+        "outputs": [
+          {
+            "name": "totals",
+            "description": "Continuous family with one key total, in selected cell order."
+          }
+        ]
+      }
+    },
+    {
       "name": "matrix_group_reduce",
       "qualified_name": "scwbstatistics::matrix_group_reduce",
       "title": "Matrix Group Means and Counts",
-      "description": "Unweighted per-feature group means over bounded feature partitions. Sparse zeros count; total group cells and per-feature finite counts remain distinct. Group metadata must use lossless TEXT/INTEGER storage; REAL fields reject before grouping.",
+      "description": "Group selected cells by categorical vector or lossless TEXT/INTEGER metadata. Report input-scale means, positive counts and finite denominators.",
       "runner": ".run_matrix_group_reduce",
       "inputs": [
         {
@@ -1401,7 +1559,21 @@
           "read_mode": "ordered_features",
           "block_size_parameter": "chunk_size",
           "reader_name": "matrix_chunks",
-          "matrix_contract": {"layers": "any"}
+          "matrix_contract": {
+            "layers": "any"
+          }
+        },
+        {
+          "name": "groups",
+          "kind": "cell_vector",
+          "participation": "selected",
+          "required": false,
+          "vector_contract": {
+            "role": "any",
+            "value_kinds": [
+              "categorical"
+            ]
+          }
         }
       ],
       "params_schema": {
@@ -1451,10 +1623,7 @@
             "minLength": 1
           }
         },
-        "additionalProperties": false,
-        "required": [
-          "group_field"
-        ]
+        "additionalProperties": false
       },
       "parameter_bindings": [
         {
@@ -1499,6 +1668,11 @@
             "name": "matrix",
             "label": "Selected matrix",
             "help": "Feature-by-cell values read in feature partitions."
+          },
+          {
+            "name": "groups",
+            "label": "Cell groups",
+            "help": "Categorical vector alternative to group_field. Supply exactly one."
           }
         ],
         "parameters": [
@@ -1529,13 +1703,13 @@
           {
             "name": "group_field",
             "type": "string",
-            "help": "Required categorical TEXT/INTEGER metadata field; REAL fields reject with explicit-label guidance. Selected matrix cell order and missing labels are preserved."
+            "help": "Categorical TEXT/INTEGER metadata field when groups is omitted."
           }
         ],
         "outputs": [
           {
             "name": "summaries",
-            "description": "Feature-major/group-order means, total cells, finite n_valid and n_dropped."
+            "description": "Means, group sizes, valid and dropped counts, n_positive and positive_fraction among finite observations."
           }
         ]
       },

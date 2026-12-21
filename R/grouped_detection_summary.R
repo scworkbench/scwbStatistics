@@ -1,3 +1,8 @@
+.detection_masks <- function(x, threshold = 0) {
+  valid <- is.finite(x)
+  list(valid = valid, positive = valid & x > threshold)
+}
+
 .gds_assert <- function(ok,message) {
   if(!isTRUE(ok))stop(paste0('grouped_detection_summary: ',message),call.=FALSE)
 }
@@ -45,7 +50,9 @@
     view<-readers$matrix_chunks()
     .gds_assert(identical(as.character(view$cell_id),part)&&identical(as.character(view$feature_id),features),
       'bounded matrix read axes changed.')
-    x<-as.matrix(view$values);valid<-is.finite(x);positive<-valid&x>params$detection_threshold
+    masks <- .detection_masks(as.matrix(view$values), params$detection_threshold)
+    valid <- masks$valid
+    positive <- masks$positive
     selected_groups<-gi[seq.int(offset+1L,offset+length(part))];offset<-offset+length(part)
     .gds_assert(params$nonfinite_policy=='omit'||all(valid[,!is.na(selected_groups),drop=FALSE]),
       'nonfinite measured values in labelled cells; select nonfinite_policy=omit explicitly.')

@@ -1,3 +1,8 @@
+# scwbStatistics 0.1.11
+
+- Add raw cell totals, descriptive cross-tabulation and retained relative-rank comparison.
+- Accept categorical vectors in matrix_group_reduce and report positive counts and fractions.
+
 # scwbStatistics development version
 
 - In `keyed_identifier_map`, set `memory_bytes` to enforce an estimated

@@ -9,7 +9,7 @@ wb_operation_pack_load("scwbStatistics")
 wb_list_ops()
 ```
 
-It contributes sixteen operations, including `grouped_detection_summary`, `de_wilcox_seurat`, `markers_wilcox_seurat`, `membership_contrast_summary`, `de_wilcox`, `markers_topn`,
+It contributes seventeen operations, including `matrix_cell_totals`, `grouped_detection_summary`, `de_wilcox_seurat`, `markers_wilcox_seurat`, `membership_contrast_summary`, `de_wilcox`, `markers_topn`,
 `cell_vector_assoc`, `cell_vector_association`, `cell_vector_compare`,
 `feature_trend_spearman`, `keyed_group_contrast`, `keyed_numeric_compare`,
 `matrix_group_reduce`, `table_group_reduce`, `keyed_project`, and
@@ -81,8 +81,10 @@ numeric comparison outputs. Observation detail semantics declare the method's
 actual table-type/entity-kind pairs. Core owns all persistence and provenance.
 Run `Rscript tests/run_contract_tests.R` with matching private core/pack installs.
 
-`matrix_group_reduce` consumes a selected matrix and categorical metadata field, aligning labels explicitly by cell IDs. It emits native long feature/group
-means with total group cell counts and separate finite-value denominators. Feature
+`matrix_group_reduce` consumes a selected matrix and exactly one of a categorical `groups` vector or a categorical metadata `group_field`, aligning labels explicitly by cell IDs. It emits native long feature/group
+means with total group cell counts and separate finite-value denominators.
+`n_positive` counts finite values above zero on the supplied scale.
+`positive_fraction` divides by `n_valid` and is missing when that count is zero. Feature
 partitions bound reads; partition size cannot change arithmetic order. Sparse zeros
 are observations. Missing labels and nonfinite values error by default; explicit
 `drop`/`omit` policies record their disposition. See its installed help.
@@ -229,3 +231,28 @@ Use the qualified name with `wb$guide(operation, format = "list")$walkthrough` t
 
 - [`scwbstatistics::de_wilcox`](inst/scworkbench/guides/de_wilcox.md)
 - [`scwbstatistics::markers_wilcox_seurat`](inst/scworkbench/guides/markers_wilcox_seurat.md)
+
+### Descriptive summaries
+
+Pass a raw count matrix to `matrix_cell_totals`. The `totals` family has one
+key, `total`, on the selected cell axis. The sum includes all selected
+features and preserves multiplicity. For grouped QC use the run reference
+as `signal` in `scwbgeneprograms::cell_vector_family_qc` with a categorical
+`grouping` vector. See the synthetic example in `inst/examples/groups.R`.
+
+For two categorical vectors use `cell_vector_association(method="counts")`.
+Missing or empty labels fail by default. With `missing_label_policy="drop"`
+the summary records the number of incomplete pairs excluded. The detail
+table crosses all remaining levels, including zero-count pairs. Divide
+`observed` by `a_total` or `b_total` to obtain the retained
+`fraction_within_a` or `fraction_within_b`. This mode runs no test.
+
+For `cell_vector_compare(compare_space="relative_rank")`, pass precomputed
+ranks in [0,1] over **the same full review axis**, padded with NA outside
+each population. Core intersects selected input axes before execution, so
+separately trimmed vectors lose one-sided cells. Keep the full cell selection.
+The comparison retains every selected ID, labels shifts from A to B as
+`shared`, `entered`, `exited` or `neither`, and reports A minus B on the
+original scales. Only shared finite pairs contribute to the summary.
+Spearman and Kendall measure concordance, while delta statistics use the
+retained ranks directly. Raw and rank modes still require three finite pairs.

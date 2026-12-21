@@ -135,6 +135,31 @@
   invisible(list(status="ok"))
 }
 
+.write_label_counts <- function(writers, a, b, policy) {
+  keep <- !is.na(a) & nzchar(a) & !is.na(b) & nzchar(b)
+  .assert(all(keep) || policy == "drop",
+    "cell_vector_association: missing labels require missing_label_policy='drop'.")
+  .assert(any(keep), "cell_vector_association: no complete label pairs.")
+  a <- a[keep]
+  b <- b[keep]
+  tab <- table(a_level=factor(a, levels=unique(a)), b_level=factor(b, levels=unique(b)))
+  detail <- as.data.frame(tab, responseName="observed", stringsAsFactors=FALSE)
+  detail$a_total <- as.integer(rep(rowSums(tab), times=ncol(tab)))
+  detail$b_total <- as.integer(rep(colSums(tab), each=nrow(tab)))
+  detail$fraction_within_a <- detail$observed / detail$a_total
+  detail$fraction_within_b <- detail$observed / detail$b_total
+  summary <- data.frame(association_type="categorical_x_categorical", method="counts",
+    n_cells=sum(keep), n_dropped=sum(!keep), missing_label_policy=policy,
+    n_a_levels=nrow(tab), n_b_levels=ncol(tab))
+  writers$write_terminal_primitive("summary", scworkbench::wb_prim_obs_table(
+    summary, "cell_vector_association_summary", "vector_pair"))
+  writers$write_terminal_primitive("detail", scworkbench::wb_prim_obs_table(
+    detail, "cell_vector_association_contingency", "contingency_cell",
+    meta=list(fraction_within_a_denominator="a_total",
+      fraction_within_b_denominator="b_total", population="complete_label_pairs")))
+  invisible(list(status="ok"))
+}
+
 .run_cell_vector_association <- function(readers, writers, params, context) {
   a <- readers$a(); b <- readers$b(); ids <- intersect(a$cell_id, b$cell_id)
   minimum <- as.integer(.param(params, "min_n_per_group", 3L))
@@ -145,6 +170,12 @@
   .assert(type_a %in% c("categorical", "continuous") &&
     type_b %in% c("categorical", "continuous"),
     "cell_vector_association supports categorical and continuous vectors only.")
+  if (method == "counts") {
+    .assert(type_a == "categorical" && type_b == "categorical",
+      "cell_vector_association: counts requires two categorical vectors.")
+    return(.write_label_counts(writers, as.character(av), as.character(bv),
+      params$missing_label_policy))
+  }
   if (type_a == "categorical" && type_b == "categorical") {
     .assert(method %in% c("auto", "chisq", "fisher"),
       "categorical x categorical association supports method auto, chisq, or fisher.")
@@ -207,30 +238,55 @@
 }
 
 .run_cell_vector_compare <- function(readers, writers, params, context) {
-  a <- readers$a(); b <- readers$b(); ids <- intersect(a$cell_id, b$cell_id)
+  a <- readers$a()
+  b <- readers$b()
+  space <- as.character(.param(params,"compare_space","rank"))[[1]]
+  ties <- as.character(.param(params,"ties_method","average"))[[1]]
+  relative <- space == "relative_rank"
+  ids <- if (relative) union(a$cell_id, b$cell_id) else intersect(a$cell_id, b$cell_id)
   xa <- suppressWarnings(as.numeric(a$value)); names(xa) <- a$cell_id
   xb <- suppressWarnings(as.numeric(b$value)); names(xb) <- b$cell_id
   frame <- data.frame(cell_id=ids, a=as.numeric(xa[ids]), b=as.numeric(xb[ids]),
     stringsAsFactors=FALSE)
-  frame <- frame[is.finite(frame$a) & is.finite(frame$b), , drop=FALSE]
-  .assert(nrow(frame)>=3L, "cell_vector_compare requires at least three shared finite values.")
-  space <- as.character(.param(params,"compare_space","rank"))[[1]]
-  ties <- as.character(.param(params,"ties_method","average"))[[1]]
+  shared <- is.finite(frame$a) & is.finite(frame$b)
+  if (relative) {
+    ranks <- c(frame$a, frame$b)
+    .assert(all(is.na(ranks) | (ranks >= 0 & ranks <= 1)),
+      "relative_rank requires retained ranks in [0,1] or NA.")
+    frame$missing_a <- is.na(frame$a)
+    frame$missing_b <- is.na(frame$b)
+    frame$status <- ifelse(shared, "shared", ifelse(frame$missing_a,
+      ifelse(frame$missing_b, "neither", "entered"), "exited"))
+  } else {
+    frame <- frame[shared, , drop=FALSE]
+    .assert(nrow(frame)>=3L, "cell_vector_compare requires at least three shared finite values.")
+  }
   if (space=="rank") { frame$a_cmp <- rank(frame$a,ties.method=ties); frame$b_cmp <- rank(frame$b,ties.method=ties) }
   else { frame$a_cmp <- frame$a; frame$b_cmp <- frame$b }
   frame$delta <- frame$a_cmp-frame$b_cmp; frame$abs_delta <- abs(frame$delta)
+  comparison <- frame
+  if (relative) frame <- frame[shared, , drop=FALSE]
   summary <- data.frame(signal_a=as.character(.param(params,"signal_a","a"))[[1]],
     signal_b=as.character(.param(params,"signal_b","b"))[[1]], compare_space=space,
     n_shared_cells=nrow(frame), pearson=.safe_cor(frame$a_cmp,frame$b_cmp,"pearson"),
     spearman=.safe_cor(frame$a_cmp,frame$b_cmp,"spearman"), kendall=.safe_cor(frame$a_cmp,frame$b_cmp,"kendall"),
-    mean_delta=mean(frame$delta), mean_abs_delta=mean(frame$abs_delta),
-    median_abs_delta=stats::median(frame$abs_delta), rmse=sqrt(mean(frame$delta^2)),
-    max_abs_delta=max(frame$abs_delta), stringsAsFactors=FALSE)
+    mean_delta=if(nrow(frame)) mean(frame$delta) else NA_real_,
+    mean_abs_delta=if(nrow(frame)) mean(frame$abs_delta) else NA_real_,
+    median_abs_delta=stats::median(frame$abs_delta), rmse=if(nrow(frame)) sqrt(mean(frame$delta^2)) else NA_real_,
+    max_abs_delta=if(nrow(frame)) max(frame$abs_delta) else NA_real_, stringsAsFactors=FALSE)
   meta <- list(compare_space=space,ties_method=ties)
+  if (relative) {
+    summary$n_entered <- sum(comparison$status == "entered")
+    summary$n_exited <- sum(comparison$status == "exited")
+    summary$n_neither <- sum(comparison$status == "neither")
+    summary$n_union <- nrow(comparison) - summary$n_neither
+    meta <- list(compare_space=space, rank_source="retained", delta="a_minus_b",
+      membership_direction="a_to_b", denominator="shared_finite_pairs")
+  }
   writers$write_terminal_primitive("summary", scworkbench::wb_prim_obs_table(summary,
     "cell_vector_compare_summary", "signal_pair", meta=meta))
   writers$write_terminal_primitive("comparison", scworkbench::wb_prim_obs_table(
-    frame[,c("cell_id","a","b","a_cmp","b_cmp","delta","abs_delta")],
+    comparison,
     "cell_vector_compare", "cell", meta=meta))
   invisible(list(status="ok"))
 }

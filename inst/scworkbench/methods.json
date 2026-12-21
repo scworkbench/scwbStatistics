@@ -111,11 +111,11 @@
     }
   },
   "scwbstatistics::cell_vector_association": {
-    "purpose": "Choose an association test from two vector types.",
+    "purpose": "Cross-tabulate categorical labels or test association between two vectors.",
     "assumptions": "Use categorical or continuous variables measured in the same cells.",
-    "algorithm": "Categorical pairs use Fisher exact or chi-square. Auto uses Fisher if expected counts fall below five. Mixed pairs use Kruskal-Wallis and ANOVA. Continuous pairs use Pearson and Spearman.",
+    "algorithm": "Categorical pairs use Fisher exact or chi-square. Auto uses Fisher if expected counts fall below five. Mixed pairs use Kruskal-Wallis and ANOVA. Continuous pairs use Pearson and Spearman. Counts skips all tests and forms the Cartesian product of observed labels after missing-label filtering.",
     "definition": "Use complete observations. Report Cramer V, eta squared or Pearson r according to the test family.",
-    "outputs": "summary reports effect and test statistics. detail depends on the selected comparison.",
+    "outputs": "summary reports effect and test statistics. detail depends on the selected comparison. For counts, detail contains observed, a_total, b_total, fraction_within_a and fraction_within_b. Summary records dropped cells and policy.",
     "computation": "CPU. Fisher exact can be expensive for large contingency tables.",
     "reproducibility": "Record both types, method and minimum group size. No random resampling.",
     "compatibility": "For a fixed continuous by group comparison also see cell_vector_assoc.",
@@ -127,14 +127,14 @@
   },
   "scwbstatistics::cell_vector_compare": {
     "purpose": "Compare two numeric scores on shared cells.",
-    "assumptions": "At least three matched finite pairs. Use comparable units for raw differences.",
-    "algorithm": "Compute raw or ranked pairs followed by Pearson, Spearman and Kendall correlations and error summaries.",
+    "assumptions": "Raw and rank need three shared finite cells. For relative_rank, supply precomputed ranks in [0,1] on the same review axis with NA outside each population.",
+    "algorithm": "Compute raw or ranked pairs followed by Pearson, Spearman and Kendall correlations and error summaries. Relative rank differences use retained values directly. Summaries use shared finite pairs. Comparison retains missing-side flags even for cells outside both populations.",
     "definition": "Delta equals A minus B in comparison space. RMSE is the square root of mean squared delta.",
     "outputs": "comparison records each pair and difference. summary reports correlations and error measures.",
     "computation": "CPU pair alignment and ranking. Kendall can scale quadratically.",
     "reproducibility": "Record rank mode and ties method. Keep input order fixed for order-sensitive ties.",
     "compatibility": "Rank differences describe ordering. Use raw space for absolute calibration.",
-    "limitations": "Constant scores produce undefined correlations. Missing or nonfinite pairs are omitted.",
+    "limitations": "Core intersects selected axes before comparison. Retain the full review axis in both vectors. Correlations require three varying pairs.",
     "references": "R base::rank and stats::cor.",
     "capabilities": {
       "comparison": "cell_scores"
@@ -187,10 +187,10 @@
   },
   "scwbstatistics::matrix_group_reduce": {
     "purpose": "Summarize each gene or feature across cell groups.",
-    "assumptions": "One categorical metadata field with text or integer storage aligned to selected cells.",
+    "assumptions": "One categorical groups vector or a TEXT/INTEGER metadata group_field aligned to selected cells.",
     "algorithm": "Partition features and average the selected values separately by group.",
-    "definition": "Unweighted arithmetic mean over finite group entries including measured zeros.",
-    "outputs": "summaries reports feature and group means, group sizes and finite denominators.",
+    "definition": "Unweighted arithmetic mean over finite group entries including measured zeros. Positive means strictly above zero on the supplied scale. Divide by the finite count.",
+    "outputs": "summaries retains the mean, group size, valid and dropped counts, n_positive and positive_fraction. An empty finite denominator yields missing mean and fraction.",
     "computation": "CPU bounded feature partitions.",
     "reproducibility": "Record grouping, cell selection and missing-data policies.",
     "compatibility": "Preserves input scale, so averaging log values gives a log-scale mean.",
@@ -273,6 +273,21 @@
     "references": "scwbStatistics grouped_detection_summary reference.",
     "capabilities": {
       "reduction": "detection"
+    }
+  },
+  "scwbstatistics::matrix_cell_totals": {
+    "purpose": "Measure the raw count total for each selected cell.",
+    "definition": "Sum all selected nonnegative integer counts per cell. Implicit zeros contribute zero.",
+    "algorithm": "Accumulate column sums in selected feature blocks.",
+    "assumptions": "Supply count measurements with an exact integer total below 2^53 per cell.",
+    "outputs": "totals is a continuous cell vector family with key total.",
+    "computation": "CPU column sums over bounded feature partitions.",
+    "reproducibility": "Record matrix identity and both selections. No randomness.",
+    "compatibility": "Use totals as signal for cell_vector_family_qc.",
+    "limitations": "The result depends on the selected feature universe. No normalization or binarization.",
+    "references": "Matrix column sums documentation.",
+    "capabilities": {
+      "reduction": "cell_sum"
     }
   }
 }
