@@ -95,3 +95,31 @@ test_descriptive_small_populations <- function() {
     inherits(try(compare(c(2,1,0),c(0,.5,1)),silent=TRUE),"try-error"))
   TRUE
 }
+
+test_cell_totals_replay <- function() {
+  statistics_activate_pack()
+  root <- tempfile()
+  b <- wb_init_bundle(root)
+  on.exit(wb_close_bundle(b))
+  cells <- paste0("c",1:4)
+  wb_define_cells(b,cells)
+  x <- rbind(one=c(0,2,1,0),two=c(0,5,0,9),three=c(1,0,1,0))
+  colnames(x) <- cells
+  wb_attach_matrix(b,"peak",Matrix::Matrix(x,sparse=TRUE),feature_type="peak")
+  for (ids in list(NULL, c("three","two"))) {
+    args <- list(matrix="peak", chunk_size=3L, min_cells=1L)
+    if (!is.null(ids)) args$features <- ids
+    r <- wb_session_run_op(wb_session_new(),b,"scwbstatistics::matrix_cell_totals",inputs=args)
+    expected <- colSums(if (is.null(ids)) x else x[ids,,drop=FALSE])
+    stopifnot(identical(as.numeric(r$run$outputs$totals$value),unname(expected)))
+    saved <- wb_session_promote_current(b,r$session,outputs="totals")
+    sid <- saved$provenance_snapshot_id
+    wb_close_bundle(b)
+    b <- wb_open_bundle(root)
+    spec <- wb_prov_run_replay_inputs(b,r$run$run_id,sid)
+    stopifnot(identical(unlist(spec$inputs$features,use.names=FALSE),ids))
+    replay <- wb_prov_validate_replay(b,sid,profile="strict",strict=TRUE)
+    stopifnot(isTRUE(replay$summary$valid),all(replay$per_output$output_match))
+  }
+  TRUE
+}

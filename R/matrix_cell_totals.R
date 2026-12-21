@@ -6,12 +6,13 @@
   features <- as.character(grant$features)
   offset <- 0L
   for (block in scworkbench::wb_partition_axis(cells, min(params$chunk_size, length(cells)))) {
-    view <- readers$matrix_chunks()
+    view <- readers$matrix_chunks(lazy = TRUE)
     .assert(identical(as.character(view$cell_id), block) &&
       identical(as.character(view$feature_id), features),
       "matrix_cell_totals: partition axes changed.")
     # Core enforces nonnegative_integer_v1 while reading the selected counts.
-    sums <- as.numeric(Matrix::colSums(view$values))
+    sums <- as.numeric(if (inherits(view$values, "IterableMatrix"))
+      BPCells::colSums(view$values) else Matrix::colSums(view$values))
     totals[offset + seq_along(block)] <- sums
     offset <- offset + length(block)
     .assert(all(is.finite(sums) & sums < 2^53),

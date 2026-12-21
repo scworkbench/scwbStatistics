@@ -1,6 +1,7 @@
 # scwbStatistics 0.1.12
 
 - In `matrix_cell_totals`, `chunk_size` now counts cells per read instead of features. It defaults to 1024 and has no fixed upper limit.
+- Use BPCells column sums for eligible lazy blocks. Keep all-feature selections implicit in the five statistics operations that previously repeated every ID in their parameters.
 
 # scwbStatistics 0.1.11
 

@@ -12,6 +12,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports:
+    BPCells,
     Matrix,
     scworkbench (>= 0.1.14),
     stats,

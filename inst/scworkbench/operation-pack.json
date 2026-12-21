@@ -140,11 +140,6 @@
           "parameter": "group_b",
           "policy": "cell_ids_or_set_v1",
           "input": "matrix"
-        },
-        {
-          "parameter": "features",
-          "policy": "feature_ids_or_all_v1",
-          "input": "matrix"
         }
       ],
       "outputs": [
@@ -295,13 +290,7 @@
         },
         "additionalProperties": false
       },
-      "parameter_bindings": [
-        {
-          "parameter": "features",
-          "policy": "feature_ids_or_all_v1",
-          "input": "matrix"
-        }
-      ],
+      "parameter_bindings": [],
       "outputs": [
         {
           "name": "markers",
@@ -926,13 +915,7 @@
         },
         "additionalProperties": false
       },
-      "parameter_bindings": [
-        {
-          "parameter": "features",
-          "policy": "feature_ids_or_all_v1",
-          "input": "matrix"
-        }
-      ],
+      "parameter_bindings": [],
       "outputs": [
         {
           "name": "trend_table",
@@ -1468,13 +1451,7 @@
           }
         }
       },
-      "parameter_bindings": [
-        {
-          "parameter": "features",
-          "policy": "feature_ids_or_all_v1",
-          "input": "matrix"
-        }
-      ],
+      "parameter_bindings": [],
       "outputs": [
         {
           "name": "totals",
@@ -1624,13 +1601,7 @@
         },
         "additionalProperties": false
       },
-      "parameter_bindings": [
-        {
-          "parameter": "features",
-          "policy": "feature_ids_or_all_v1",
-          "input": "matrix"
-        }
-      ],
+      "parameter_bindings": [],
       "outputs": [
         {
           "name": "summaries",
