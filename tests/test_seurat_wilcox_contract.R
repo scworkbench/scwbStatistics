@@ -26,6 +26,19 @@ test_seurat_wilcox_effect_ranks_adjustment <- function() {
   groups <- wb_prim_cell_vector(stats::setNames(rep(c("A", "B"), c(4L, 8L)), f$cells), "categorical")
   markers <- statistics_execute(f, "markers_wilcox_seurat", list(matrix = "expr", clusters = groups),
     list(min_log2fc = log2(1.5), chunk_size = 2L))$outputs$markers$table
+  manifest <- jsonlite::read_json(system.file("scworkbench", "operation-pack.json",
+    package = "scwbStatistics", mustWork = TRUE))
+  operation <- Filter(function(op) op$name == "markers_wilcox_seurat", manifest$operations)[[1L]]
+  outputs <- operation$public_interface$outputs
+  columns <- outputs[[1L]]$columns
+  empty <- statistics_execute(f, "markers_wilcox_seurat", list(matrix = "expr", clusters = groups),
+    list(min_log2fc = 99, only_positive = FALSE))$outputs$markers$table
+  stopifnot(nrow(empty) == 0L, nrow(markers) > 0L, outputs[[1L]]$name == "markers",
+    all(nzchar(vapply(columns, `[[`, "", "description"))))
+  for (result in list(markers, empty)) {
+    stopifnot(identical(vapply(columns, `[[`, "", "name"), names(result)),
+      identical(vapply(columns, `[[`, "", "type"), unname(vapply(result, typeof, ""))))
+  }
   positive <- run(only_positive = TRUE, min_log2fc = log2(1.5))
   stopifnot(all(markers$avg_log2FC >= log2(1.5)),
     identical(positive$feature_id, markers$feature_id[markers$cluster == "A"]),

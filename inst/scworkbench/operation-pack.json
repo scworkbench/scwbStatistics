@@ -3000,7 +3000,44 @@
         "outputs": [
           {
             "name": "markers",
-            "description": "Qualifying gene and cluster rows, avg_log2FC, exact detection fractions pct_a and pct_b, two-sided p_val and all-gene Bonferroni p_val_adj. No significance filter."
+            "description": "Qualifying gene and cluster rows, avg_log2FC, exact detection fractions pct_a and pct_b, two-sided p_val and all-gene Bonferroni p_val_adj. No significance filter.",
+            "columns": [
+              {
+                "name": "feature_id",
+                "type": "character",
+                "description": "Feature ID from the expression matrix."
+              },
+              {
+                "name": "cluster",
+                "type": "character",
+                "description": "Focal cluster label compared with all other selected cells."
+              },
+              {
+                "name": "avg_log2FC",
+                "type": "double",
+                "description": "Focal minus rest log2 expression. Each group uses log2((sum(expm1(x)) + 1) / group size)."
+              },
+              {
+                "name": "pct_a",
+                "type": "double",
+                "description": "Fraction of focal cluster cells with expression above zero, from 0 to 1."
+              },
+              {
+                "name": "pct_b",
+                "type": "double",
+                "description": "Fraction of remaining cells with expression above zero, from 0 to 1."
+              },
+              {
+                "name": "p_val",
+                "type": "double",
+                "description": "Two-sided Wilcoxon rank-sum p-value with tie and continuity corrections. All ties give 1."
+              },
+              {
+                "name": "p_val_adj",
+                "type": "double",
+                "description": "Bonferroni p-value across all input features, including filtered features, capped at 1."
+              }
+            ]
           }
         ]
       },

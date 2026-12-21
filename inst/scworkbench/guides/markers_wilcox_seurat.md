@@ -18,3 +18,17 @@ Bonferroni correction across all features. The earlier `de_wilcox` has
 different conventions. Check `wb$method("markers_wilcox_seurat")`
 for the precise fold change, filtering and direction. Check that the
 cluster vector and expression matrix cover the same cells.
+
+## `markers` columns
+
+| Column | R type | Meaning |
+| --- | --- | --- |
+| `feature_id` | character | Feature ID from the expression matrix. |
+| `cluster` | character | Focal cluster label compared with all other selected cells. |
+| `avg_log2FC` | double | Focal minus rest log2 expression. Each group uses log2((sum(expm1(x)) + 1) / group size). |
+| `pct_a` | double | Fraction of focal cluster cells with expression above zero, from 0 to 1. |
+| `pct_b` | double | Fraction of remaining cells with expression above zero, from 0 to 1. |
+| `p_val` | double | Two-sided Wilcoxon rank-sum p-value with tie and continuity corrections. All ties give 1. |
+| `p_val_adj` | double | Bonferroni p-value across all input features, including filtered features, capped at 1. |
+
+The filters change which rows qualify. All seven columns remain even if no rows qualify.
