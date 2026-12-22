@@ -39,6 +39,7 @@ test_chunk_merge_and_observation <- function() {
     )
   )
 
+  wb_session_discard(r1$session)
   s1 <- wb_session_new()
   r2 <- wb_session_run_op(
     session = s1,
@@ -67,6 +68,7 @@ test_chunk_merge_and_observation <- function() {
   stopifnot(identical(as.character(t1$feature_id), as.character(t2$feature_id)))
   stopifnot(isTRUE(all.equal(t1, t2, tolerance = 1e-12, check.attributes = FALSE)))
 
+  wb_session_discard(r2$session)
   audited <- wb_operation_pack_sdk_run(b, "scwbstatistics::feature_trend_spearman", list(
     matrix = "RNA_counts", pseudotime = wb_prim_cell_vector(pt, "continuous"),
     features = paste0("g", 1:5), chunk_size = 2L, min_cells = 1L,
@@ -77,6 +79,5 @@ test_chunk_merge_and_observation <- function() {
     identical(vapply(usage$calls, `[[`, integer(1), "feature_count"), c(2L, 2L, 1L)),
     identical(t2$p_val_adj, stats::p.adjust(t2$p_val, "BH")))
   wb_session_discard(audited$result$session)
-  wb_session_discard(r1$session); wb_session_discard(r2$session)
   TRUE
 }
