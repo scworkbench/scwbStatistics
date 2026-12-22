@@ -8,7 +8,7 @@ scwbstatistics::feature_trend_spearman	groups.R	-
 scwbstatistics::keyed_group_contrast	reductions.R	-
 scwbstatistics::keyed_numeric_compare	reductions.R	-
 scwbstatistics::matrix_cell_totals	groups.R	-
-scwbstatistics::matrix_group_reduce	reductions.R	-
+scwbstatistics::matrix_group_reduce	reductions.R	groups
 scwbstatistics::table_group_reduce	reductions.R	-
 scwbstatistics::keyed_project	reductions.R	-
 scwbstatistics::keyed_identifier_map	groups.R	-
