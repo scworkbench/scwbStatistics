@@ -11,23 +11,24 @@ test_cell_totals <- function() {
   wb_cell_set_set(b,"selected",cells[c(1,4)])
   r <- wb_session_run_op(wb_session_new(),b,"scwbstatistics::matrix_cell_totals",
     inputs=list(matrix="peak",chunk_size=1L,min_cells=1L))
-  on.exit(wb_session_discard(r$session),add=TRUE)
   out <- r$run$outputs$totals
   stopifnot(all(out$key=="total"), identical(out$cell_id,cells),
     identical(as.numeric(out$value),c(0,7,1,9)))
-  for (width in c(3L,8192L)) {
-    block <- statistics_execute(list(bundle=b),"matrix_cell_totals",
-      list(matrix="peak",chunk_size=width))$outputs$totals
-    stopifnot(identical(block$cell_id,cells), identical(block$value,out$value))
-  }
   if (requireNamespace("scwbGenePrograms",quietly=TRUE)) {
     wb_operation_pack_load("scwbGenePrograms")
     groups <- wb_prim_cell_vector(setNames(c("A","A","B","B"),cells),"categorical")
     qc <- wb_session_run_op(r$session,b,"scwbgeneprograms::cell_vector_family_qc",
       inputs=list(signal=wb_ref_run(r$run$run_id,"totals"),grouping=groups,min_cells=1L))
+    r$session <- qc$session
     grouped <- qc$run$outputs$group_summary$table
     stopifnot(identical(grouped$group_id,c("A","B")),
       identical(grouped$score_mean,c(3.5,5)), all(grouped$key=="total"))
+  }
+  wb_session_discard(r$session)
+  for (width in c(3L,8192L)) {
+    block <- statistics_execute(list(bundle=b),"matrix_cell_totals",
+      list(matrix="peak",chunk_size=width))$outputs$totals
+    stopifnot(identical(block$cell_id,cells), identical(block$value,out$value))
   }
   sub <- statistics_execute(list(bundle=b),"matrix_cell_totals",
     list(matrix="gene",features="two",cell_set="set:selected"))$outputs$totals
@@ -113,6 +114,7 @@ test_cell_totals_replay <- function() {
     expected <- colSums(if (is.null(ids)) x else x[ids,,drop=FALSE])
     stopifnot(identical(as.numeric(r$run$outputs$totals$value),unname(expected)))
     saved <- wb_session_promote_current(b,r$session,outputs="totals")
+    wb_session_discard(r$session)
     sid <- saved$provenance_snapshot_id
     wb_close_bundle(b)
     b <- wb_open_bundle(root)
@@ -120,6 +122,7 @@ test_cell_totals_replay <- function() {
     stopifnot(identical(unlist(spec$inputs$features,use.names=FALSE),ids))
     replay <- wb_prov_validate_replay(b,sid,profile="strict",strict=TRUE)
     stopifnot(isTRUE(replay$summary$valid),all(replay$per_output$output_match))
+    wb_session_discard(replay$replay_session)
   }
   TRUE
 }
