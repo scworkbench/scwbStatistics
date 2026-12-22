@@ -23,7 +23,7 @@
           {
             "name": "matrix",
             "label": "Matrix",
-            "help": "Expression values on the same scale for both groups. Supply group_a and group_b explicitly."
+            "help": "Use nonnegative expression on the same scale for both groups. The effect size takes log1p of each group mean. Supply group_a and group_b explicitly."
           }
         ],
         "parameters": [
@@ -113,6 +113,7 @@
           "kind": "matrix",
           "participation": "selected",
           "feature_selection_parameter": "features",
+          "matrix_contract": {"layers": "any"},
           "read_mode": "indexed_selection"
         }
       ],
@@ -239,7 +240,7 @@
           {
             "name": "matrix",
             "label": "Matrix",
-            "help": "Feature-by-cell matrix identifier or compatible staged matrix reference."
+            "help": "Use nonnegative expression on a common scale. The effect size takes log1p of each group mean."
           },
           {
             "name": "clusters",
@@ -334,6 +335,7 @@
           "kind": "matrix",
           "participation": "selected",
           "feature_selection_parameter": "features",
+          "matrix_contract": {"layers": "any"},
           "read_mode": "indexed_selection"
         },
         {
@@ -2338,7 +2340,7 @@
         "outputs": [
           {
             "name": "totals",
-            "description": "Continuous family with one key total, in selected cell order."
+            "description": "Per-cell count sums over the selected features in the total key. A feature subset gives a partial count, which may be unsuitable for sequencing depth."
           }
         ]
       }
@@ -3239,6 +3241,7 @@
         },
         {
           "name": "reference_matrix",
+          "matrix_contract": {"layers": "any"},
           "kind": "matrix",
           "participation": "reference",
           "required": false,
@@ -3249,6 +3252,7 @@
         },
         {
           "name": "query_matrix",
+          "matrix_contract": {"layers": "any"},
           "kind": "matrix",
           "participation": "reference",
           "required": false,
@@ -3259,12 +3263,14 @@
         },
         {
           "name": "reference_signal",
+          "vector_contract": {"role": "any", "value_kinds": ["continuous"]},
           "kind": "cell_vector_family",
           "participation": "reference",
           "required": false
         },
         {
           "name": "query_signal",
+          "vector_contract": {"role": "any", "value_kinds": ["continuous"]},
           "kind": "cell_vector_family",
           "participation": "reference",
           "required": false
